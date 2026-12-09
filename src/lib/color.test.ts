@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import { contrastRatio, INK, normalizeHex, PAPER, readableTextColor, relativeLuminance } from "./color";
+
+describe("normalizeHex", () => {
+  it("adds the hash and upper-cases", () => {
+    expect(normalizeHex("243b4a")).toBe("#243B4A");
+    expect(normalizeHex(" #b8d4e3 ")).toBe("#B8D4E3");
+  });
+
+  it("rejects anything that is not six hex digits", () => {
+    expect(() => normalizeHex("#fff")).toThrow();
+    expect(() => normalizeHex("#12345G")).toThrow();
+    expect(() => normalizeHex("")).toThrow();
+  });
+});
+
+describe("relativeLuminance", () => {
+  it("is 0 for black and 1 for white", () => {
+    expect(relativeLuminance("#000000")).toBe(0);
+    expect(relativeLuminance("#FFFFFF")).toBe(1);
+  });
+});
+
+describe("contrastRatio", () => {
+  it("is 21 between black and white, in either order", () => {
+    expect(contrastRatio("#000000", "#FFFFFF")).toBe(21);
+    expect(contrastRatio("#FFFFFF", "#000000")).toBe(21);
+  });
+
+  it("is 1 for the same color", () => {
+    expect(contrastRatio("#47726A", "#47726A")).toBe(1);
+  });
+
+  it("matches published reference values", () => {
+    expect(contrastRatio("#767676", "#FFFFFF")).toBeCloseTo(4.54, 2);
+    expect(contrastRatio("#595959", "#FFFFFF")).toBeCloseTo(7.0, 1);
+  });
+});
+
+describe("readableTextColor", () => {
+  it("picks light text on dark colors and dark text on light colors", () => {
+    expect(readableTextColor("#243B4A")).toBe(PAPER);
+    expect(readableTextColor("#D9C27E")).toBe(INK);
+  });
+
+  it("reaches 4.5:1 on every color of the sample palette", () => {
+    for (const color of ["#243B4A", "#47726A", "#D9C27E", "#E98A5B", "#B8D4E3"]) {
+      expect(contrastRatio(color, readableTextColor(color))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("reaches 3:1, the large-text floor, on any color", () => {
+    const steps = Array.from({ length: 16 }, (_, i) => (i * 17).toString(16).padStart(2, "0"));
+    let worst = Infinity;
+    for (const r of steps) {
+      for (const g of steps) {
+        for (const b of steps) {
+          const color = `#${r}${g}${b}`;
+          worst = Math.min(worst, contrastRatio(color, readableTextColor(color)));
+        }
+      }
+    }
+    expect(worst).toBeGreaterThanOrEqual(3);
+    // Documented in DESIGN.md: the worst case is about 4.06:1.
+    expect(worst).toBeGreaterThan(4);
+  });
+
+  it("returns one of the two text colors", () => {
+    expect([INK, PAPER]).toContain(readableTextColor("#808080"));
+  });
+});

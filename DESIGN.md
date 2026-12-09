@@ -1,0 +1,41 @@
+# Design contract
+
+Direction: full screen. The palette is the product, so it takes the whole viewport and the chrome stays neutral.
+
+## Tokens (`src/app/globals.css`)
+
+| Token | Value | Use |
+|---|---|---|
+| `ink` | `#14181C` | Dark text on light colors, page background |
+| `paper` | `#F4F6F8` | Light text on dark colors, bar text |
+| `paper-muted` | `oklch(0.82 0.008 250)` | Secondary bar text |
+| `bar` | `oklch(0.2 0.01 250 / 0.92)` | The bottom bar |
+| `focus` | `oklch(0.86 0.17 95)` | Focus ring on the bar, 3 px |
+
+No other color in the interface. The palette colors are the only color on screen.
+
+## Type
+
+- Display: Anybody, variable, weight 800, width 60%. Used for hex codes only, set large with `clamp()`.
+- Text: IBM Plex Sans 400, 500 and 600 for everything else. Body text never below 16 px; the bar uses 14 px labels.
+
+## Layout
+
+- Phones: bands stack top to bottom, hex codes horizontal.
+- From 768 px: bands sit side by side, hex codes rotated to read bottom to top.
+- The bar is 48 px high and sits at the bottom. It holds the name on the left and status on the right.
+
+## Behaviour
+
+- Text on a band is `ink` or `paper`, whichever contrasts more (`readableTextColor`). That pair reaches at least
+  3:1 on any color, about 4.06:1 in the worst case, so only large text sits on a band (24 px, or 18.66 px bold).
+  Smaller text goes on the bar or on a solid `ink` or `paper` chip.
+- Focus ring: 3 px, 2 px offset. On a band it takes the band's text color, so it reaches 3:1 there; on the bar it
+  uses `focus`.
+- Motion stays under 300 ms and stops under `prefers-reduced-motion`.
+- Controls are at least 44 by 44 px.
+
+## Avoid
+
+Cards, drop shadows, gradients, all-caps labels, emoji, icons that carry meaning without text, and any accent
+color in the chrome.
