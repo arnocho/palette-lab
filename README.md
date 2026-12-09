@@ -1,9 +1,24 @@
+<p align="center"><img src="docs/images/banner.png" alt="palette-lab showing five color bands, 243B4A, 47726A, D9C27E, E98A5B and B8D4E3, each labelled with its hex code" width="100%"></p>
+
 # palette-lab
+
+[![CI](https://github.com/arnocho/palette-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/arnocho/palette-lab/actions/workflows/ci.yml) [![Next.js](https://img.shields.io/github/package-json/dependency-version/arnocho/palette-lab/next)](package.json)
 
 A color palette generator where the colors take the whole screen.
 
 This app is the test bench of a local software factory ([arnocho/factory](https://github.com/arnocho/factory)).
 A person writes the issues; coding agents build them into pull requests; the person approves each merge.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="docs/images/desktop.png" alt="Desktop: five bands side by side, hex codes read bottom to top, bar along the bottom"></td>
+    <td><img src="docs/images/mobile.png" alt="Phone: the same five bands stacked top to bottom with horizontal hex codes" width="220"></td>
+  </tr>
+</table>
+
+Clicking a band, or pressing Enter on it, copies its hex code and the bar confirms it.
 
 ## Run it
 
@@ -27,6 +42,8 @@ CI runs the same four on every pull request.
 
 - `src/lib/color.ts`: contrast math (WCAG 2.2) and the text color picked for each band.
 - `src/components/palette-view.tsx`: the full-screen bands.
+- `docs/images/`: the README images.
+- `scripts/readme-images.sh`: regenerates them from the running app.
 - `DESIGN.md`: the design contract.
 - `AGENTS.md`: the rules coding agents follow here.
 
