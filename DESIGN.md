@@ -23,7 +23,7 @@ No other color in the interface. The palette colors are the only color on screen
 
 - Phones: bands stack top to bottom, hex codes horizontal.
 - From 768 px: bands sit side by side, hex codes rotated to read bottom to top.
-- The bar is 48 px high and sits at the bottom. It holds the name on the left and status on the right.
+- The bar is 48 px high and sits at the bottom. It holds the name and a link to the source code on the left and status on the right.
 
 ## Behaviour
 
