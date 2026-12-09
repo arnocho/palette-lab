@@ -1,0 +1,10 @@
+# Settings for the Archon software factory pack (dynamous-community/archon-software-factory).
+# The factory reads this file from the branch on GitHub, so a change counts once it is pushed.
+# Every stage also follows AGENTS.md, which holds the project's rules.
+settings:
+  # What proves a change: the same four checks as CI.
+  validate_command: "npm ci --no-audit --no-fund && npm run lint && npm run typecheck && npm test && npm run build"
+  # The label an issue carries while the factory works on it.
+  in_work_label: in-work
+  # Every merge waits for the maintainer's answer; nothing lands on its own.
+  land_gate: shadow
