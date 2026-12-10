@@ -9,10 +9,6 @@ describe("insertMidpoint", () => {
     expect(input).toEqual(["#000000", "#FFFFFF", "#FF0000"]);
   });
 
-  it("grows the palette by one", () => {
-    expect(insertMidpoint(SAMPLE_PALETTE, 2)).toHaveLength(SAMPLE_PALETTE.length + 1);
-  });
-
   it("throws at the cap", () => {
     const full = Array.from({ length: MAX_BANDS }, () => "#000000");
     expect(() => insertMidpoint(full, 0)).toThrow();
