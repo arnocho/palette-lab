@@ -32,7 +32,7 @@ export function PaletteView({ colors, onCopy, onInsert }: PaletteViewProps) {
           <li
             key={`${index}-${hex}`}
             data-band
-            className="relative flex min-h-0 flex-1 items-center justify-center p-[5px]"
+            className="@container-[size] relative flex min-h-0 min-w-0 flex-1 items-center justify-center p-[5px]"
             style={{ backgroundColor: hex, color: readableTextColor(hex) }}
           >
             {/* The li's padding leaves room for the focus ring to draw on the band's own color. */}
