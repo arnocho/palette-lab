@@ -20,11 +20,13 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Hex codes: condensed, heavy, large. Horizontal on narrow screens, vertical in side-by-side bands. */
+/* Hex codes: condensed, heavy, large. Horizontal on narrow screens, vertical in side-by-side bands.
+   The size shrinks to fit its band (the li is a size container), never below 24 px. */
 .hex-code {
   font-weight: 800;
   font-stretch: 60%;
-  font-size: clamp(2.25rem, 1.5rem + 3vw, 4.5rem);
+  --hex-ample: clamp(2.25rem, 1.5rem + 3vw, 4.5rem);
+  font-size: max(1.5rem, min(var(--hex-ample), 80cqh, 30cqw));
   line-height: 1;
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -33,7 +35,9 @@ body {
 
 @media (min-width: 48rem) {
   .hex-code {
-    transform: rotate(-90deg);
+    font-size: max(1.5rem, min(var(--hex-ample), 60cqw, 30cqh));
+    writing-mode: vertical-rl;
+    transform: rotate(180deg); /* reads bottom to top */
   }
 }
 

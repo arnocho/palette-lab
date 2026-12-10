@@ -16,7 +16,7 @@ No other color in the interface. The palette colors are the only color on screen
 
 ## Type
 
-- Display: Anybody, variable, weight 800, width 60%. Used for hex codes only, set large with `clamp()`.
+- Display: Anybody, variable, weight 800, width 60%. Used for hex codes only, set large with `clamp()`, shrinking to fit its band but never below 24 px.
 - Text: IBM Plex Sans 400, 500 and 600 for everything else. Body text never below 16 px; the bar uses 14 px labels.
 
 ## Layout
