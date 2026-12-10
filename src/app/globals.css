@@ -47,6 +47,12 @@ body {
   outline-color: currentColor;
 }
 
+/* A seam control spans two bands, so no band color fits: ink ring on a paper rim. */
+[data-band] [data-seam] :focus-visible {
+  outline-color: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

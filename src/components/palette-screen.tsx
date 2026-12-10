@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PaletteView } from "@/components/palette-view";
+import { insertMidpoint } from "@/lib/palette";
 
 const COPIED_MESSAGE_MS = 1500;
 const SOURCE_URL = "https://github.com/arnocho/palette-lab";
@@ -12,10 +13,15 @@ type PaletteScreenProps = {
 
 /** The whole screen: the palette and the bottom bar, which links to the source and reports what was copied. */
 export function PaletteScreen({ colors }: PaletteScreenProps) {
+  const [palette, setPalette] = useState<readonly string[]>(colors);
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  function insert(index: number) {
+    setPalette((current) => insertMidpoint(current, index));
+  }
 
   async function copy(hex: string) {
     try {
@@ -33,7 +39,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
     <div className="flex h-dvh flex-col">
       <main className="flex min-h-0 flex-1 flex-col">
         <h1 className="sr-only">palette-lab</h1>
-        <PaletteView colors={colors} onCopy={copy} />
+        <PaletteView colors={palette} onCopy={copy} onInsert={insert} />
       </main>
       <footer className="flex h-12 shrink-0 items-center justify-between bg-bar px-4 text-sm text-paper">
         <div className="flex items-center gap-4">

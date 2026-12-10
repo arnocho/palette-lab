@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, INK, normalizeHex, PAPER, readableTextColor, relativeLuminance } from "./color";
+import { contrastRatio, INK, midpointColor, normalizeHex, PAPER, readableTextColor, relativeLuminance } from "./color";
 
 describe("normalizeHex", () => {
   it("adds the hash and upper-cases", () => {
@@ -67,5 +67,24 @@ describe("readableTextColor", () => {
 
   it("returns one of the two text colors", () => {
     expect([INK, PAPER]).toContain(readableTextColor("#808080"));
+  });
+});
+
+describe("midpointColor", () => {
+  it("averages each channel", () => {
+    expect(midpointColor("#000000", "#FFFFFF")).toBe("#808080");
+    expect(midpointColor("#243B4A", "#47726A")).toBe("#36575A");
+  });
+
+  it("returns the color itself for two equal colors", () => {
+    expect(midpointColor("#D9C27E", "#d9c27e")).toBe("#D9C27E");
+  });
+
+  it("does not depend on order and accepts input without a hash", () => {
+    expect(midpointColor("243b4a", "#47726A")).toBe(midpointColor("#47726A", "243b4a"));
+  });
+
+  it("rejects an invalid color", () => {
+    expect(() => midpointColor("#fff", "#000000")).toThrow();
   });
 });
