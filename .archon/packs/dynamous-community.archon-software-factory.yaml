@@ -6,5 +6,5 @@ settings:
   validate_command: "npm ci --no-audit --no-fund && npm run lint && npm run typecheck && npm test && npm run build"
   # The label an issue carries while the factory works on it.
   in_work_label: in-work
-  # Every merge waits for the maintainer's answer; nothing lands on its own.
-  land_gate: shadow
+  # Whether a change merges by itself is not set here. The factory that runs this project sets
+  # `land_gate` and its land policy for every project it works on, and its value wins over this file.
