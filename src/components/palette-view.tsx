@@ -54,15 +54,16 @@ export function PaletteView({ colors, onCopy, onInsert }: PaletteViewProps) {
             </button>
             {growable && index < colors.length - 1 ? (
               // Straddles the band's trailing edge: the bottom edge on phones, the right edge from md.
+              // The whole 44 px strip catches the pointer and reveals the +; a click off the + does nothing.
               <div
                 data-seam
-                className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-11 translate-y-1/2 items-center justify-center md:inset-x-auto md:inset-y-0 md:right-0 md:h-auto md:w-11 md:translate-x-1/2 md:translate-y-0"
+                className="group/seam absolute inset-x-0 bottom-0 z-10 flex h-11 translate-y-1/2 items-center justify-center md:inset-x-auto md:inset-y-0 md:right-0 md:h-auto md:w-11 md:translate-x-1/2 md:translate-y-0"
               >
                 <button
                   type="button"
                   aria-label={`Add color between colors ${index + 1} and ${index + 2}`}
                   onClick={() => insert(index)}
-                  className="pointer-events-auto flex size-11 cursor-pointer items-center justify-center rounded-full bg-paper text-ink opacity-0 transition-opacity duration-150 hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                  className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-paper text-ink opacity-0 transition-opacity duration-150 group-hover/seam:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                 >
                   <span aria-hidden="true" className="font-sans text-2xl leading-none font-medium">
                     +

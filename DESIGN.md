@@ -33,8 +33,8 @@ No other color in the interface. The palette colors are the only color on screen
 - Focus ring: 3 px, 2 px offset. On a band it takes the band's text color, so it reaches 3:1 there; on the bar it
   uses `focus`. On a seam control, which spans two bands, the ring is `ink` on a 2 px `paper` rim.
 - Motion stays under 300 ms and stops under `prefers-reduced-motion`.
-- Between two bands a round `paper` "+" button inserts their midpoint, up to 10 bands. It shows on hover or
-  focus, and always on touch screens.
+- Between two bands a round `paper` "+" button inserts their midpoint, up to 10 bands. It shows on hover anywhere along its 44 px
+  seam or on focus, and always on touch screens.
 - Controls are at least 44 by 44 px.
 
 ## Avoid
