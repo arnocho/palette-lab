@@ -38,3 +38,14 @@ export function contrastRatio(a: string, b: string): number {
 export function readableTextColor(background: string): typeof INK | typeof PAPER {
   return contrastRatio(background, INK) >= contrastRatio(background, PAPER) ? INK : PAPER;
 }
+
+/** The color halfway between two others, averaging each 8-bit sRGB channel (halves round up). */
+export function midpointColor(a: string, b: string): string {
+  const x = normalizeHex(a).slice(1);
+  const y = normalizeHex(b).slice(1);
+  const mid = [0, 2, 4].map((i) => {
+    const value = Math.round((parseInt(x.slice(i, i + 2), 16) + parseInt(y.slice(i, i + 2), 16)) / 2);
+    return value.toString(16).padStart(2, "0");
+  });
+  return normalizeHex(mid.join(""));
+}
