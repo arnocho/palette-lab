@@ -40,9 +40,12 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
           <span className="font-medium">palette-lab</span>
           <a
             href={SOURCE_URL}
-            className="inline-flex h-11 items-center px-1 text-paper-muted underline underline-offset-4 hover:text-paper"
+            className="group inline-flex h-11 items-center px-1 text-paper-muted outline-none! hover:text-paper"
           >
-            Source code
+            {/* The ring hugs the text: a ring on the 44 px box would spill past the 48 px bar. */}
+            <span className="underline underline-offset-4 group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-focus">
+              Source code
+            </span>
           </a>
         </div>
         <span className="text-paper-muted">
