@@ -14,7 +14,7 @@ const ACTION_CLASS =
 
 /**
  * Full-bleed palette: one band per color, the hex code set large in the display face.
- * Hovering or focusing a band shows two buttons under the code: copy, and remove (hidden at MIN_BANDS). Between two bands a "+" button inserts their midpoint, up to MAX_BANDS.
+ * Hovering a band (not its seam) or focusing it shows two buttons under the code: copy, and remove (hidden at MIN_BANDS). Between two bands a "+" button inserts their midpoint, up to MAX_BANDS.
  * Bands stack on narrow screens and sit side by side from the md breakpoint.
  */
 export function PaletteView({ colors, onCopy, onInsert, onRemove }: PaletteViewProps) {
@@ -50,7 +50,7 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove }: PaletteViewP
             {/* The li's padding leaves room for the focus ring to draw on the band's own color. */}
             <div className="band-body">
               <span className="font-display hex-code">{hex.slice(1)}</span>
-              <div className="flex gap-2 opacity-0 translate-y-1 transition-[opacity,translate] duration-150 group-hover/band:translate-y-0 group-hover/band:opacity-100 has-[:focus-visible]:translate-y-0 has-[:focus-visible]:opacity-100 md:flex-col [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+              <div className="flex gap-2 opacity-0 translate-y-1 transition-[opacity,translate] duration-150 group-[:hover:not(:has([data-seam]:hover))]/band:translate-y-0 group-[:hover:not(:has([data-seam]:hover))]/band:opacity-100 has-[:focus-visible]:translate-y-0 has-[:focus-visible]:opacity-100 md:flex-col [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
                 {/* No text-ink on the buttons: they inherit the band's color so the focus ring reaches 3:1. */}
                 <button
                   type="button"
