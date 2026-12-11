@@ -11,6 +11,25 @@ export function canInsert(colors: readonly string[]): boolean {
   return colors.length < MAX_BANDS;
 }
 
+/** The fewest bands a palette holds. */
+export const MIN_BANDS = 2;
+
+/** Whether the palette can lose a band and still hold MIN_BANDS. */
+export function canRemove(colors: readonly string[]): boolean {
+  return colors.length > MIN_BANDS;
+}
+
+/** A new palette without band `index`. */
+export function removeAt(colors: readonly string[], index: number): string[] {
+  if (!canRemove(colors)) {
+    throw new Error(`A palette holds at least ${MIN_BANDS} colors`);
+  }
+  if (!Number.isInteger(index) || index < 0 || index > colors.length - 1) {
+    throw new Error(`No band at index ${index}`);
+  }
+  return colors.filter((_, i) => i !== index);
+}
+
 /** A new palette with the midpoint of bands `index` and `index + 1` inserted between them. */
 export function insertMidpoint(colors: readonly string[], index: number): string[] {
   if (!canInsert(colors)) {

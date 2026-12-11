@@ -18,7 +18,7 @@ A person writes the issues; coding agents build them into pull requests; the per
   </tr>
 </table>
 
-Clicking a band, or pressing Enter on it, copies its hex code and the bar confirms it.
+Hover or focus a band to show two buttons under its hex code: copy (the bar confirms it) and remove (hidden at two bands). Touch screens always show them.
 
 ## Run it
 

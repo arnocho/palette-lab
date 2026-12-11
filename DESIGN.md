@@ -35,6 +35,8 @@ No other color in the interface. The palette colors are the only color on screen
 - Motion stays under 300 ms and stops under `prefers-reduced-motion`.
 - Between two bands a round `paper` "+" button inserts their midpoint, up to 10 bands. It shows on hover anywhere along its 44 px
   seam or on focus, and always on touch screens.
+- Under a band's hex code, round `paper` copy and remove buttons, 44 px, fade in and rise over 150 ms on hover or focus, and are always
+  shown on touch screens. Remove is hidden at 2 bands.
 - Controls are at least 44 by 44 px.
 
 ## Avoid

@@ -1,26 +1,38 @@
 import { useRef } from "react";
 import { normalizeHex, readableTextColor } from "@/lib/color";
-import { canInsert, MAX_BANDS } from "@/lib/palette";
+import { canInsert, canRemove, MAX_BANDS } from "@/lib/palette";
 
 type PaletteViewProps = {
   colors: readonly string[];
   onCopy: (hex: string) => void;
   onInsert: (index: number) => void;
+  onRemove: (index: number) => void;
 };
 
+const ACTION_CLASS =
+  "flex size-11 cursor-pointer items-center justify-center rounded-full bg-paper";
+
 /**
- * Full-bleed palette: one band per color, the hex code set large in the display face,
- * as a button that copies it. Between two bands a "+" button inserts their midpoint, up to MAX_BANDS.
+ * Full-bleed palette: one band per color, the hex code set large in the display face.
+ * Hovering or focusing a band shows two buttons under the code: copy, and remove (hidden at MIN_BANDS). Between two bands a "+" button inserts their midpoint, up to MAX_BANDS.
  * Bands stack on narrow screens and sit side by side from the md breakpoint.
  */
-export function PaletteView({ colors, onCopy, onInsert }: PaletteViewProps) {
+export function PaletteView({ colors, onCopy, onInsert, onRemove }: PaletteViewProps) {
   const growable = canInsert(colors);
-  // When an insert fills the palette every "+" unmounts; the band at this index takes focus instead.
-  const focusAfterInsert = useRef<number | null>(null);
+  const shrinkable = canRemove(colors);
+  // After a change that unmounts the focused control (the last "+", or a removed band's buttons),
+  // the copy button at this index takes focus instead.
+  const focusCopyAt = useRef<number | null>(null);
 
   function insert(index: number) {
-    if (colors.length === MAX_BANDS - 1) focusAfterInsert.current = index + 1;
+    if (colors.length === MAX_BANDS - 1) focusCopyAt.current = index + 1;
     onInsert(index);
+  }
+
+  function remove(index: number) {
+    // The band that slides into the removed slot, or the previous one when the last band goes.
+    focusCopyAt.current = index < colors.length - 1 ? index : index - 1;
+    onRemove(index);
   }
 
   return (
@@ -32,26 +44,56 @@ export function PaletteView({ colors, onCopy, onInsert }: PaletteViewProps) {
           <li
             key={`${index}-${hex}`}
             data-band
-            className="@container-[size] relative flex min-h-0 min-w-0 flex-1 items-center justify-center p-[5px]"
+            className="group/band @container-[size] relative flex min-h-0 min-w-0 flex-1 items-center justify-center p-[5px]"
             style={{ backgroundColor: hex, color: readableTextColor(hex) }}
           >
             {/* The li's padding leaves room for the focus ring to draw on the band's own color. */}
-            <button
-              type="button"
-              onClick={() => onCopy(hex)}
-              ref={(node) => {
-                if (node && focusAfterInsert.current === index) {
-                  focusAfterInsert.current = null;
-                  node.focus();
-                }
-              }}
-              className="flex h-full min-h-0 w-full cursor-pointer items-center justify-center"
-            >
-              <span className="font-display hex-code">
-                <span className="sr-only">Copy color {index + 1}: #</span>
-                {hex.slice(1)}
-              </span>
-            </button>
+            <div className="band-body">
+              <span className="font-display hex-code">{hex.slice(1)}</span>
+              <div className="flex gap-2 opacity-0 translate-y-1 transition-[opacity,translate] duration-150 group-hover/band:translate-y-0 group-hover/band:opacity-100 has-[:focus-visible]:translate-y-0 has-[:focus-visible]:opacity-100 md:flex-col [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+                {/* No text-ink on the buttons: they inherit the band's color so the focus ring reaches 3:1. */}
+                <button
+                  type="button"
+                  aria-label={`Copy color ${index + 1}, ${hex}`}
+                  onClick={() => onCopy(hex)}
+                  ref={(node) => {
+                    if (node && focusCopyAt.current === index) {
+                      focusCopyAt.current = null;
+                      node.focus();
+                    }
+                  }}
+                  className={ACTION_CLASS}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                    className="size-5 text-ink"
+                  >
+                    <rect x="8" y="8" width="12" height="12" rx="2" />
+                    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                  </svg>
+                </button>
+                {shrinkable ? (
+                  <button
+                    type="button"
+                    aria-label={`Remove color ${index + 1}, ${hex}`}
+                    onClick={() => remove(index)}
+                    className={ACTION_CLASS}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="font-sans text-2xl leading-none font-medium text-ink"
+                    >
+                      ×
+                    </span>
+                  </button>
+                ) : null}
+              </div>
+            </div>
             {growable && index < colors.length - 1 ? (
               // Straddles the band's trailing edge: the bottom edge on phones, the right edge from md.
               // The whole 44 px strip catches the pointer and reveals the +; a click off the + does nothing.
