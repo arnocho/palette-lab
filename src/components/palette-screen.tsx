@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PaletteView } from "@/components/palette-view";
-import { insertMidpoint } from "@/lib/palette";
+import { insertMidpoint, removeAt } from "@/lib/palette";
 
 const COPIED_MESSAGE_MS = 1500;
 const SOURCE_URL = "https://github.com/arnocho/palette-lab";
@@ -23,6 +23,10 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
     setPalette((current) => insertMidpoint(current, index));
   }
 
+  function remove(index: number) {
+    setPalette((current) => removeAt(current, index));
+  }
+
   async function copy(hex: string) {
     try {
       await navigator.clipboard.writeText(hex);
@@ -39,7 +43,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
     <div className="flex h-dvh flex-col">
       <main className="flex min-h-0 flex-1 flex-col">
         <h1 className="sr-only">palette-lab</h1>
-        <PaletteView colors={palette} onCopy={copy} onInsert={insert} />
+        <PaletteView colors={palette} onCopy={copy} onInsert={insert} onRemove={remove} />
       </main>
       <footer className="flex h-12 shrink-0 items-center justify-between bg-bar px-4 text-sm text-paper">
         <div className="flex items-center gap-4">
