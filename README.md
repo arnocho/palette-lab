@@ -18,7 +18,7 @@ A person writes the issues; coding agents build them into pull requests; the per
   </tr>
 </table>
 
-Hover or focus a band to show two buttons under its hex code: copy (the bar confirms it) and remove (hidden at two bands). Touch screens always show them.
+Hover or focus a band to show two buttons under its hex code (beside it on short phone bands): copy (the bar confirms it) and remove (hidden at two bands). Touch screens always show them.
 
 ## Run it
 
