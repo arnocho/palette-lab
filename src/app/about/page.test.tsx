@@ -25,7 +25,7 @@ describe("About page", () => {
       "Copy a hex code",
       "Add a color between two bands",
       "Remove a band",
-      /<a [^>]*href="\/"[^>]*>Open the palette</,
+      /<a [^>]*href="\/palette"[^>]*>Open the palette</,
       `href="${SOURCE_URL}"`,
     ]);
     expect(at).toEqual([...at].sort((a, b) => a - b));

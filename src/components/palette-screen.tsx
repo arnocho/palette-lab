@@ -2,17 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { BAR_LINK_CLASS, BAR_LINK_LABEL_CLASS } from "@/components/bar-link";
 import { PaletteView } from "@/components/palette-view";
 import { insertMidpoint, removeAt } from "@/lib/palette";
 import { SOURCE_URL } from "@/lib/site";
 
 const COPIED_MESSAGE_MS = 1500;
-
-// A bar link is a 44 px box whose ring hugs the text: a ring on the box would spill past the 48 px bar.
-const BAR_LINK_CLASS =
-  "group inline-flex h-11 items-center px-1 text-paper-muted outline-none! hover:text-paper";
-const BAR_LINK_LABEL_CLASS =
-  "underline underline-offset-4 group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-focus";
 
 type PaletteScreenProps = {
   colors: readonly string[];

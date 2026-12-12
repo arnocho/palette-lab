@@ -10,6 +10,14 @@
 
   --font-display: var(--font-anybody), "Arial Narrow", sans-serif;
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+
+  /* Home page columns: one copy of their palettes up, then back down. Each column sets its own pace. */
+  --animate-drift: drift 72s ease-in-out infinite alternate;
+  @keyframes drift {
+    to {
+      transform: translateY(-33.333%);
+    }
+  }
 }
 
 html,
@@ -59,6 +67,39 @@ body {
     font-size: max(1.5rem, min(var(--hex-ample), 60cqw, 30cqh));
     writing-mode: vertical-rl;
     transform: rotate(180deg); /* reads bottom to top */
+  }
+}
+
+/* The home headline, the one place the display face sets words. */
+.home-headline {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 60%;
+  font-size: clamp(4rem, 19vw, 9rem);
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 64rem) {
+  .home-headline {
+    font-size: clamp(5rem, 13vw, 12rem);
+  }
+}
+
+/* Each letter takes its palette color at once under the pointer and fades back when it leaves. */
+.headline-letter {
+  transition: color 900ms ease-out;
+}
+
+.headline-letter:hover {
+  color: var(--letter-color);
+  transition-duration: 0s;
+}
+
+/* No pointer to pass over the letters: they rest in their colors. */
+@media (hover: none) {
+  .headline-letter {
+    color: var(--letter-color);
   }
 }
 

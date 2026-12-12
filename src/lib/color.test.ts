@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, INK, midpointColor, normalizeHex, PAPER, readableTextColor, relativeLuminance } from "./color";
+import { colorsWithContrast, contrastRatio, INK, midpointColor, normalizeHex, PAPER, readableTextColor, relativeLuminance } from "./color";
 
 describe("normalizeHex", () => {
   it("adds the hash and upper-cases", () => {
@@ -86,5 +86,22 @@ describe("midpointColor", () => {
 
   it("rejects an invalid color", () => {
     expect(() => midpointColor("#fff", "#000000")).toThrow();
+  });
+});
+
+describe("colorsWithContrast", () => {
+  it("keeps, in order and normalized, only the colors that reach the ratio on the background", () => {
+    expect(colorsWithContrast(["#243B4A", "d9c27e", "#1E2A33", "#B8D4E3"], INK, 3)).toEqual([
+      "#D9C27E",
+      "#B8D4E3",
+    ]);
+  });
+
+  it("returns nothing for nothing", () => {
+    expect(colorsWithContrast([], INK, 3)).toEqual([]);
+  });
+
+  it("rejects an invalid color", () => {
+    expect(() => colorsWithContrast(["#fff"], INK, 3)).toThrow();
   });
 });
