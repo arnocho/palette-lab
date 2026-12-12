@@ -50,7 +50,7 @@ export default function AboutPage() {
           <li>Remove a band with the × button under its hex code.</li>
         </ul>
         <Link
-          href="/"
+          href="/palette"
           className="mt-10 inline-flex h-12 items-center bg-paper px-6 font-semibold text-ink hover:bg-paper-muted"
         >
           Open the palette

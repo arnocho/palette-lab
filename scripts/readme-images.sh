@@ -24,5 +24,5 @@ for pair in "1280,360 banner" "1440,900 desktop" "390,844 mobile"; do
   set -- $pair
   "${CHROME:-chromium}" --headless --no-sandbox --disable-gpu --hide-scrollbars \
     --force-device-scale-factor=2 --window-size="$1" \
-    --screenshot="docs/images/$2.png" "http://localhost:$APP_PORT/"
+    --screenshot="docs/images/$2.png" "http://localhost:$APP_PORT/palette"
 done

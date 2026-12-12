@@ -39,6 +39,11 @@ export function readableTextColor(background: string): typeof INK | typeof PAPER
   return contrastRatio(background, INK) >= contrastRatio(background, PAPER) ? INK : PAPER;
 }
 
+/** The colors, normalized and in order, that reach `minRatio` against the background. */
+export function colorsWithContrast(colors: readonly string[], background: string, minRatio: number): string[] {
+  return colors.map(normalizeHex).filter((color) => contrastRatio(color, background) >= minRatio);
+}
+
 /** The color halfway between two others, averaging each 8-bit sRGB channel (halves round up). */
 export function midpointColor(a: string, b: string): string {
   const x = normalizeHex(a).slice(1);

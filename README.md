@@ -20,6 +20,8 @@ A person writes the issues; coding agents build them into pull requests; the per
 
 Hover or focus a band to show two buttons under its hex code (beside it on short phone bands): copy (the bar confirms it) and remove (hidden at two bands). Touch screens always show them.
 
+`/` is the home page; its Open the palette button leads to the palette screen at `/palette`.
+
 The About link in the bar opens `/about`, a page that presents palette-lab and links back to the palette.
 
 ## Run it
@@ -44,6 +46,7 @@ CI runs the same four on every pull request.
 
 - `src/lib/color.ts`: contrast math (WCAG 2.2) and the text color picked for each band.
 - `src/components/palette-view.tsx`: the full-screen bands.
+- `src/app/page.tsx`: the home page.
 - `src/app/about/page.tsx`: the about page.
 - `docs/images/`: the README images.
 - `scripts/readme-images.sh`: regenerates them from the running app.

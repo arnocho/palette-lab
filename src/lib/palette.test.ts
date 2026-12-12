@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { colorsWithContrast, INK, normalizeHex } from "./color";
 import {
   canInsert,
   canRemove,
@@ -7,6 +8,7 @@ import {
   MIN_BANDS,
   removeAt,
   SAMPLE_PALETTE,
+  SHOWCASE_PALETTES,
 } from "./palette";
 
 describe("insertMidpoint", () => {
@@ -61,5 +63,22 @@ describe("canRemove", () => {
   it("is false at MIN_BANDS and true above it", () => {
     expect(canRemove(Array(MIN_BANDS).fill("#000000"))).toBe(false);
     expect(canRemove(Array(MIN_BANDS + 1).fill("#000000"))).toBe(true);
+  });
+});
+
+describe("SHOWCASE_PALETTES", () => {
+  it("holds eight palettes of five valid colors, the sample palette first", () => {
+    expect(SHOWCASE_PALETTES).toHaveLength(8);
+    expect(SHOWCASE_PALETTES[0]).toBe(SAMPLE_PALETTE);
+    for (const palette of SHOWCASE_PALETTES) {
+      expect(palette).toHaveLength(5);
+      for (const color of palette) {
+        expect(() => normalizeHex(color)).not.toThrow();
+      }
+    }
+  });
+
+  it("gives the home headline at least eight colors that reach 3:1 on ink", () => {
+    expect(colorsWithContrast(SHOWCASE_PALETTES.flat(), INK, 3).length).toBeGreaterThanOrEqual(8);
   });
 });
