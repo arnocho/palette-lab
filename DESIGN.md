@@ -23,7 +23,7 @@ No other color in the interface. The palette colors are the only color on screen
 
 - Phones: bands stack top to bottom, hex codes horizontal.
 - From 768 px: bands sit side by side, hex codes rotated to read bottom to top.
-- The bar is 48 px high and sits at the bottom. It holds the name and a link to the source code on the left and status on the right.
+- The bar is 48 px high and sits at the bottom. It holds the name, a link to the source code and an About link on the left and status on the right.
 
 ## Behaviour
 
@@ -38,6 +38,19 @@ No other color in the interface. The palette colors are the only color on screen
 - Under a band's hex code (beside it on phone bands under 6.5rem high), round `paper` copy and remove buttons, 44 px, fade in and rise over 150 ms on hover or focus, and are always
   shown on touch screens. Remove is hidden at 2 bands.
 - Controls are at least 44 by 44 px.
+
+## Text pages
+
+`/about` set the pattern for a page of text:
+
+- `ink` background, `paper` text, `paper-muted` for secondary lines. Plex Sans: headline 600 at 2.25rem, 3.75rem from
+  768 px; body 1.125rem.
+- One column, at most 42rem wide, 16 px side margins, 32 px from 768 px. The page scrolls only vertically.
+- The palette shows as full-width bands under the same band and hex rules, with no controls: stacked 64 px high on
+  phones, side by side at `min(28rem, 60svh)` from 768 px.
+- One primary action: a solid `paper` block with `ink` text, 48 px high, square corners. Links in text are `paper` and
+  underlined.
+- Each text page exports its own title and description.
 
 ## Avoid
 
