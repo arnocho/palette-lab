@@ -56,7 +56,8 @@ No other color in the interface. The palette colors are the only color on screen
 
 `/` presents palette-lab: five flat sheets of a showcase palette fill the screen and overlap, and each overlap shows
 the color between the two (`midpointColor`, as the "+" on `/palette` adds it). Its one action, Open the palette,
-leads to `/palette`. Built in `src/components/home-sheets.tsx`; its color rules are in `src/lib/sheets.ts`.
+opens the palette on show at its address (`paletteAddress`). Built in `src/components/home-sheets.tsx`; its color
+rules are in `src/lib/sheets.ts`.
 
 - Light: a white ground and a white 60 px strip (56 px on rows) with the name on the left and About on the right.
   Parkinsans only, no other face. Text prints in ink `#08060C` or white, whichever contrasts more

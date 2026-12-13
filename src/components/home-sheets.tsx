@@ -4,6 +4,7 @@ import { Parkinsans } from "next/font/google";
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useOverlapReach } from "@/components/use-overlap-reach";
+import { paletteAddress } from "@/lib/palette";
 import { HOME_INK, HOME_PALETTES, HOME_WHITE, homeView, type HomeView } from "@/lib/sheets";
 import styles from "./home-sheets.module.css";
 
@@ -141,7 +142,7 @@ export function HomeSheets() {
               remove one. <span className={styles.free}>Free, no account.</span>
             </p>
             <div className={styles.actions}>
-              <Link href="/palette" className={`${styles.btn} ${styles.solid}`}>
+              <Link href={paletteAddress(view.palette)} className={`${styles.btn} ${styles.solid}`}>
                 Open the palette
               </Link>
               <button
