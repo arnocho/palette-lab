@@ -5,7 +5,6 @@
   --color-ink: #14181c;
   --color-paper: #f4f6f8;
   --color-paper-muted: oklch(0.82 0.008 250);
-  --color-bar: oklch(0.2 0.01 250 / 0.92);
   --color-focus: oklch(0.86 0.17 95);
 
   --font-display: var(--font-anybody), "Arial Narrow", sans-serif;
@@ -70,12 +69,6 @@ body {
 /* On a band the ring takes the band's text color, which always reaches 3:1 against it. */
 [data-band] :focus-visible {
   outline-color: currentColor;
-}
-
-/* A seam control spans two bands, so no band color fits: ink ring on a paper rim. */
-[data-band] [data-seam] :focus-visible {
-  outline-color: var(--color-ink);
-  box-shadow: 0 0 0 2px var(--color-paper);
 }
 
 @media (prefers-reduced-motion: reduce) {

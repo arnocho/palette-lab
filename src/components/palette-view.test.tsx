@@ -21,3 +21,11 @@ describe("PaletteView remove button", () => {
     expect(count(render(["#000000", "#808080", "#FFFFFF"]), "Remove color")).toBe(3);
   });
 });
+
+describe("PaletteView band text", () => {
+  it("prints in the home's ink or white", () => {
+    const html = render(["#FFD23F", "#7B2CBF"]);
+    expect(html).toContain("color:#08060C");
+    expect(html).toContain("color:#FFFFFF");
+  });
+});

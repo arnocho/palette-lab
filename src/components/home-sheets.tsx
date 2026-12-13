@@ -1,15 +1,11 @@
 "use client";
 
-import { Parkinsans } from "next/font/google";
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { parkinsans } from "@/components/parkinsans";
 import { useOverlapReach } from "@/components/use-overlap-reach";
 import { HOME_INK, HOME_PALETTES, HOME_WHITE, homeView, type HomeView } from "@/lib/sheets";
 import styles from "./home-sheets.module.css";
-
-// The home page's one typeface, loaded with the page that uses it rather than in the root layout every route shares.
-// Next has no metrics for it to shape a fallback, and the build warns unless that step is off.
-const parkinsans = Parkinsans({ subsets: ["latin"], adjustFontFallback: false });
 
 const WORDS = ["Fill", "the", "screen", "with", "color"];
 const COPIED_MS = 1300;
