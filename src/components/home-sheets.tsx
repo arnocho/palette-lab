@@ -130,8 +130,8 @@ export function HomeSheets() {
         <div className={`${styles.sh} ${styles.plate} ${n(4)}`} data-sheet-print="5">
           <div className={`${styles.lead} ${styles.level}`}>
             <p className={styles.leadText}>
-              Each color takes a whole band of the screen, with its hex code. Copy one, add a color between two, or
-              remove one. <span className={styles.free}>Free, no account.</span>
+              Generate a palette, keep the colors you like, and copy it as CSS, a Tailwind theme or JSON.{" "}
+              <span className={styles.free}>Free, no account.</span>
             </p>
             <div className={styles.actions}>
               <Link href={paletteAddress(view.palette)} className={`${styles.btn} ${styles.solid}`}>

@@ -2,13 +2,17 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { paletteFromSearchParams, SAMPLE_PALETTE } from "@/lib/palette";
-import { SOURCE_URL } from "@/lib/site";
+import { KEYBOARD_SECTION_ID, SOURCE_URL } from "@/lib/site";
 import { PaletteScreen } from "./palette-screen";
 
 // next/font only runs inside the Next compiler.
 vi.mock("next/font/google", () => ({
   Parkinsans: () => ({ className: "font-parkinsans", style: { fontFamily: "Parkinsans" } }),
 }));
+
+// The App Router's router only exists inside Next: these tests need where the screen sends the person.
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 // Server rendering runs no effects and keeps no state. Running each effect at once, and keeping each useState value
 // and useRef object by call order until the next test, lets these tests edit the palette and render the screen again.
@@ -127,6 +131,7 @@ beforeEach(() => {
   state.values = [];
   exportView.props = null;
   shadesView.props = null;
+  router.push.mockReset();
   openAt("/palette");
 });
 
@@ -248,6 +253,44 @@ function generateButton(colors: readonly string[]): ButtonProps {
 function colorsIn(address: string | undefined): string[] {
   return new URLSearchParams(address?.split("?")[1]).get("colors")?.split("-") ?? [];
 }
+
+describe("PaletteScreen ?", () => {
+  const opened = ["#FF0000", "#00FF00", "#0000FF"];
+
+  it("opens the Keyboard section of the about page", () => {
+    renderFooter(SAMPLE_PALETTE);
+    expect(press(page.body, { key: "?", shiftKey: true })).toBe(true);
+    expect(router.push).toHaveBeenCalledExactlyOnceWith(`/about#${KEYBOARD_SECTION_ID}`);
+  });
+
+  it("carries the palette on screen, as the About link does", () => {
+    renderFooter(opened);
+    view.onSet(0, "#123456");
+    renderFooter(opened);
+    press({ tag: "button", closest: () => null }, { key: "?", shiftKey: true });
+    expect(router.push).toHaveBeenCalledExactlyOnceWith(`/about?colors=123456-00FF00-0000FF#${KEYBOARD_SECTION_ID}`);
+  });
+
+  it.each([
+    ["a text field", { tag: "input", closest: () => ({ tag: "input" }) }, {}],
+    ["a held key", page.body, { repeat: true }],
+    ["Ctrl", page.body, { ctrlKey: true }],
+    ["Cmd", page.body, { metaKey: true }],
+    ["Alt", page.body, { altKey: true }],
+  ])("leaves ? alone on %s", (_, target, init) => {
+    renderFooter(opened);
+    expect(press(target, { key: "?", shiftKey: true, ...init })).toBe(false);
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("does nothing while a view is open", () => {
+    renderFooter(opened);
+    press(page.body, { key: "e" });
+    renderFooter(opened);
+    expect(press(page.body, { key: "?", shiftKey: true })).toBe(false);
+    expect(router.push).not.toHaveBeenCalled();
+  });
+});
 
 describe("PaletteScreen Generate", () => {
   const opened = ["#FF0000", "#00FF00", "#0000FF"];

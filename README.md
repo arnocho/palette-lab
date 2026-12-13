@@ -34,7 +34,7 @@ Export in the strip, or E, shows the palette as CSS variables, Tailwind theme or
 
 `/` is the home page: five overlapping sheets of a showcase palette. Click a hex code to copy it, Next palette shows another, and Open the palette opens the palette on show at its address.
 
-The About link in the strip opens `/about`, a page that presents palette-lab and links back to the palette, carrying its colors there and back.
+The About link in the strip opens `/about`, a page that presents palette-lab, lists what you can do and every key, and links back to the palette, carrying its colors there and back. `?` on the palette, outside a text field, opens it at its Keyboard section, keeping the palette too.
 
 ## Run it
 

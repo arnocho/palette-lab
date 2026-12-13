@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { normalizeHex } from "@/lib/color";
 import { SAMPLE_PALETTE } from "@/lib/palette";
 import { HOME_WHITE, sheetsOf } from "@/lib/sheets";
-import { SOURCE_URL } from "@/lib/site";
+import { KEYBOARD_SECTION_ID, SOURCE_URL } from "@/lib/site";
 import AboutPage, { metadata, viewport } from "./page";
 
 // next/font only runs inside the Next compiler.
@@ -45,14 +45,29 @@ describe("About page", () => {
     });
   }
 
-  it("shows the headline, the sample bands, the three actions, Open the palette and the source, in order", () => {
+  it("shows the headline, the sample bands, the actions, the keys, Open the palette and the source, in order", () => {
     const at = positions([
       "<h1",
       'aria-label="Sample palette"',
       ...SAMPLE_HEXES,
+      "Generate a new palette",
+      "Lock a color",
+      "Edit a color",
+      "Add a color",
+      "Remove a color",
       "Copy a hex code",
-      "Add a color between two bands",
-      "Remove a band",
+      "See the eleven shades of a color",
+      "Export the palette",
+      "Undo and redo",
+      `id="${KEYBOARD_SECTION_ID}"`,
+      ">Space<",
+      ">E<",
+      ">Cmd or Ctrl+Z<",
+      ">Shift+Cmd or Ctrl+Z<",
+      ">Escape<",
+      ">Tab and Shift+Tab<",
+      ">Enter<",
+      ">?<",
       /<a [^>]*href="\/palette"[^>]*>Open the palette</,
       `href="${SOURCE_URL}"`,
     ]);
@@ -97,9 +112,24 @@ describe("About page", () => {
         "palette-lab shows a palette as bands of color, each with its hex code, and lets you change it in place.",
         ...sheets.map((sheet) => sheet.hex),
         "What you can do",
-        "Copy a hex code with the copy button under it.",
+        "Generate a new palette with Generate.",
+        "Lock a color with its padlock, so Generate keeps it.",
+        "Edit a color: click its hex code and type a new one.",
         "Add a color between two bands with the + button where they meet.",
-        "Remove a band with the × button under its hex code.",
+        "Remove a color with its × button.",
+        "Copy a hex code with its copy button.",
+        "See the eleven shades of a color with its shades button, and copy any of them.",
+        "Export the palette as CSS variables, a Tailwind theme or JSON tokens.",
+        "Undo and redo up to 50 changes with Undo and Redo.",
+        "Keyboard",
+        "Space Generates a palette, when no control has focus.",
+        "E Opens the export view.",
+        "Cmd or Ctrl+Z Undoes the last change.",
+        "Shift+Cmd or Ctrl+Z Redoes a change you undid.",
+        "Escape Closes a view, or leaves a hex field without changing the color.",
+        "Tab and Shift+Tab Move between controls.",
+        "Enter Activates the control in focus, or applies a typed hex code.",
+        "? Opens this page.",
         "Open the palette",
         "palette-lab is the test bench of a software factory. Source code",
       ].join(" "),
@@ -122,6 +152,8 @@ describe("About page", () => {
 
   it("has its own title and description", () => {
     expect(metadata.title).toBe("About palette-lab");
-    expect(metadata.description).toMatch(/\S/);
+    for (const action of [/generate/i, /lock/i, /edit/i, /export/i]) {
+      expect(metadata.description).toMatch(action);
+    }
   });
 });

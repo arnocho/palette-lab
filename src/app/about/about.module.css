@@ -56,6 +56,28 @@
 }
 .list > li + li { margin-top: 12px; }
 
+.keysHead { margin-top: 48px; }
+
+/* each key in 700 beside what it does; stacked, the key line above its sentence, under 640 px */
+.keys {
+  max-width: 42rem;
+  margin: 16px 0 0;
+  font-size: 1.125rem;
+}
+.keys dt { font-weight: 700; }
+.keys dd { margin: 0; }
+.keys dd + dt { margin-top: 12px; }
+.keys kbd { font: inherit; }
+
+@media (min-width: 640px) {
+  .keys {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 12px 24px;
+  }
+  .keys dd + dt { margin-top: 0; }
+}
+
 .pill {
   display: inline-flex;
   align-items: center;

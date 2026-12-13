@@ -1,18 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import type { Vars } from "@/components/home-sheets";
 import { parkinsans } from "@/components/parkinsans";
 import { SiteStrip } from "@/components/site-strip";
 import { paletteAddress, paletteFromSearchParams, SAMPLE_PALETTE } from "@/lib/palette";
 import { HOME_INK, HOME_WHITE, sheetsOf } from "@/lib/sheets";
-import { SOURCE_URL } from "@/lib/site";
+import { KEYBOARD_SECTION_ID, SOURCE_URL } from "@/lib/site";
 import styles from "./about.module.css";
 
 export const metadata: Metadata = {
   title: "About palette-lab",
   description:
-    "What palette-lab is and how to use it: copy a hex code, add a color between two bands, remove a band.",
+    "Generate a color palette, lock the colors you keep, edit any color and export it as CSS, a Tailwind theme or JSON. Every key palette-lab answers to.",
 };
 
 // Light, as the home page: the white strip runs into the browser's own bar.
@@ -23,6 +23,18 @@ export const viewport: Viewport = {
 const COLORS: Vars = { "--ink": HOME_INK, "--paper": HOME_WHITE };
 const { sheets } = sheetsOf(SAMPLE_PALETTE);
 const n = (k: number) => styles[`n${k + 1}`];
+
+// What each key does on /palette, as palette-screen.tsx, palette-view.tsx and the views over the palette answer it.
+const KEYS: readonly [key: string, does: string][] = [
+  ["Space", "Generates a palette, when no control has focus."],
+  ["E", "Opens the export view."],
+  ["Cmd or Ctrl+Z", "Undoes the last change."],
+  ["Shift+Cmd or Ctrl+Z", "Redoes a change you undid."],
+  ["Escape", "Closes a view, or leaves a hex field without changing the color."],
+  ["Tab and Shift+Tab", "Move between controls."],
+  ["Enter", "Activates the control in focus, or applies a typed hex code."],
+  ["?", "Opens this page."],
+];
 
 /**
  * A page that presents palette-lab in the home page's look, with the sample palette as overlapping sheets, and sends
@@ -74,10 +86,29 @@ export default function AboutPage({ searchParams }: PageProps<"/about">) {
         <section className={styles.more}>
           <h2 className={styles.subhead}>What you can do</h2>
           <ul className={styles.list}>
-            <li>Copy a hex code with the copy button under it.</li>
+            <li>Generate a new palette with Generate.</li>
+            <li>Lock a color with its padlock, so Generate keeps it.</li>
+            <li>Edit a color: click its hex code and type a new one.</li>
             <li>Add a color between two bands with the + button where they meet.</li>
-            <li>Remove a band with the × button under its hex code.</li>
+            <li>Remove a color with its × button.</li>
+            <li>Copy a hex code with its copy button.</li>
+            <li>See the eleven shades of a color with its shades button, and copy any of them.</li>
+            <li>Export the palette as CSS variables, a Tailwind theme or JSON tokens.</li>
+            <li>Undo and redo up to 50 changes with Undo and Redo.</li>
           </ul>
+          <h2 id={KEYBOARD_SECTION_ID} className={`${styles.subhead} ${styles.keysHead}`}>
+            Keyboard
+          </h2>
+          <dl className={styles.keys}>
+            {KEYS.map(([key, does]) => (
+              <Fragment key={key}>
+                <dt>
+                  <kbd>{key}</kbd>
+                </dt>
+                <dd>{does}</dd>
+              </Fragment>
+            ))}
+          </dl>
           {/* With Cache Components, searchParams may only be awaited under Suspense. The fallback is the same block,
               so nothing moves when the address arrives. */}
           <Suspense fallback={<OpenPalette href="/palette" />}>

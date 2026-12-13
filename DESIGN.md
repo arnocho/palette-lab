@@ -59,6 +59,9 @@ the palette on show at its address (`paletteAddress`). Built in `src/components/
   or reach. Wide and landscape: five leaning columns, `min(28rem, 60svh)` high. Below 1000 px or in portrait: five
   rows 64 px apart that overlap by 16 px. Each sheet prints its hex code, 15 px bold (14 px on rows), in the part no
   neighbour covers.
+- Under "What you can do" it lists each action, one sentence each, then a Keyboard section (`#keyboard`,
+  `KEYBOARD_SECTION_ID` in `src/lib/site.ts`): each key in 700 beside what it does, in two columns from 640 px and
+  stacked under, with no keycap box.
 - The pill, Open the palette, is its one primary action. It opens the palette the address carries, the one the
   visitor came from.
 - It exports its own title and description.
@@ -125,7 +128,8 @@ styled in `palette.module.css`.
   show at once.
 - The address always holds the palette on screen, in its one form: `/palette` for the sample, `/palette?colors=...`
   otherwise. An edit replaces the history entry and never adds one. The strip's About link carries the colors, and
-  About's Open the palette brings them back.
+  About's Open the palette brings them back. `?`, anywhere but in a text field, opens `/about#keyboard` with the
+  colors, as the About link does.
 
 ## Views over the palette
 
@@ -136,7 +140,7 @@ A view shows something about the palette on `/palette` in place of the bands. Th
 - It is a modal dialog (`showModal`) that covers the palette from the strip's lower edge (`--strip-height` in
   `palette.module.css`) to the bottom of the screen, on white, in Parkinsans, with no shadow, radius or motion.
 - The strip stays in sight and its status keeps reporting, but its links and actions cannot be used. No palette key
-  acts: not Space, E, or Cmd+Z and Ctrl+Z.
+  acts: not Space, E, ?, or Cmd+Z and Ctrl+Z.
 - Opening moves focus into the view, onto its one primary action (in the shades view, the base shade). Tab stays
   inside the view.
 - A view of text keeps its controls in a bar at its top: the choices on the left, then the primary action and Close
