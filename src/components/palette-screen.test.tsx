@@ -201,7 +201,7 @@ function press(target: unknown, init: Partial<KeyboardEvent> = {}): boolean {
   return prevented;
 }
 
-type ButtonProps = { children?: ReactNode; onClick?: () => void };
+type ButtonProps = { children?: ReactNode; onClick?: () => void; ref?: { current: unknown } };
 
 /** A strip button, from a render of the screen's own element tree with the mocked hooks above. */
 function stripButton(colors: readonly string[], name: string): ButtonProps {
@@ -398,6 +398,19 @@ describe("PaletteScreen Export", () => {
     expect(isOpen()).toBe(false);
     press(page.body, { key: "e" });
     expect(isOpen()).toBe(true);
+  });
+
+  it("gives focus back to Export when the view closes", () => {
+    const focus = vi.fn();
+    const button = stripButton(opened, "Export");
+    // Server rendering attaches no refs: the ref the screen keeps for Export gets a stand-in button.
+    if (button.ref) button.ref.current = { focus };
+    button.onClick?.();
+    expect(isOpen()).toBe(true);
+    expect(focus).not.toHaveBeenCalled();
+    exportView.props?.onClose();
+    expect(focus).toHaveBeenCalledOnce();
+    expect(isOpen()).toBe(false);
   });
 
   it("copies the text it is handed and names the format for 1.5 seconds", async () => {
