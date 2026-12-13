@@ -55,14 +55,21 @@ export function generatePalette(count: number, seed: number): string[] {
 }
 
 /**
- * A palette of the same size, never the one given, from the seeds `nextSeed` hands out. Different seeds give
- * different palettes, so a repeat needs the same seed again and the loop ends on the next one.
+ * A palette of the same size, never the one given, from the seeds `nextSeed` hands out: each locked band keeps its
+ * color and each other band takes the color at its place in a new palette. Null when every band is locked, since
+ * nothing can change. Different seeds give different colors at an unlocked place, so a repeat needs the same seed
+ * again and the loop ends on the next one.
  */
-export function generateNewPalette(current: readonly string[], nextSeed: () => number): string[] {
-  const shown = current.map(normalizeHex).join();
+export function generateNewPalette(
+  current: readonly string[],
+  nextSeed: () => number,
+  locked: readonly boolean[] = [],
+): string[] | null {
+  if (current.every((_, i) => locked[i])) return null;
+  const shown = current.map(normalizeHex);
   let palette: string[];
   do {
-    palette = generatePalette(current.length, nextSeed());
-  } while (palette.join() === shown);
+    palette = generatePalette(current.length, nextSeed()).map((color, i) => (locked[i] ? (shown[i] ?? color) : color));
+  } while (palette.join() === shown.join());
   return palette;
 }

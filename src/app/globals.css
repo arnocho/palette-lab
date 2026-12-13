@@ -42,7 +42,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* The hex code with the copy and remove buttons under it. */
+/* The hex code with the copy, lock and remove buttons under it. */
 .band-body {
   display: flex;
   flex-direction: column;

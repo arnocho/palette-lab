@@ -80,10 +80,11 @@ styled in `palette.module.css`.
     strip, 700 at 1rem. The actions that follow it are plain text buttons, 600, 44 px high, 8 px apart. Each layout
     keeps room for three more actions and a third link, and for the longest status, "Copied Tailwind theme".
   - An action's ring runs onto the palette, so it is ink on a 2 px white rim, as on a seam.
-  - The status: "Sample palette", or for 1.5 s "Copied #XXXXXX", "Not a hex code" or "New palette". A later message
-    replaces an earlier one.
-- Generate, or Space while nothing else has focus, replaces every color with a new palette of the same size, never
-  the one on screen. On a button, a link or a field, Space keeps its own effect.
+  - The status: "Sample palette", or for 1.5 s "Copied #XXXXXX", "Not a hex code", "New palette" or "All colors are
+    locked". A later message replaces an earlier one.
+- Generate, or Space while nothing else has focus, gives every unlocked band the color at its place in a new palette
+  of the same size, never the one on screen. A locked band keeps its color. With every band locked nothing changes
+  and the status says "All colors are locked". On a button, a link or a field, Space keeps its own effect.
 - Phones: bands stack top to bottom, hex codes horizontal. From 768 px: bands sit side by side, hex codes rotated to
   read bottom to top.
 - Band text prints in ink or white (`textOn` in `src/lib/sheets.ts`), at least about 4.49:1 on any color, but only
@@ -95,12 +96,16 @@ styled in `palette.module.css`.
 - On a band the focus ring takes the band's text color, 3 px with a 2 px offset; on a seam control, which spans two
   bands, it is ink on a 2 px white rim.
 - Between two bands a round white "+" button with an ink glyph inserts their midpoint, up to 10 bands. It shows on
-  hover anywhere along its 44 px seam or on focus, and always on touch screens. On stacked bands it sits at the right
-  end of its seam, 8 px in; short phone bands, with the buttons beside the hex code, keep 52 px clear at their right
-  end for it.
-- Under a band's hex code (beside it on phone bands under 6.5rem high), round white copy and remove buttons with ink
-  glyphs, 44 px, fade in and rise over 150 ms on hover or focus, and are always shown on touch screens. Remove is
-  hidden at 2 bands.
+  hover anywhere along its 44 px seam or on focus, and always on touch screens. It sits at the far end of its seam,
+  8 px in: the right end on stacked bands, the bottom end side by side. Short phone bands, with the buttons beside the
+  hex code, keep 52 px clear at their right end for it.
+- Under a band's hex code (beside it on phone bands under 6.5rem high), round white copy, lock and remove buttons with
+  ink glyphs, 44 px, 8 px apart, fade in and rise over 150 ms on hover or focus, and are always shown on touch
+  screens. Remove is hidden at 2 bands.
+- Lock, right after copy, is "Lock color N, #XXXXXX" with an open padlock, or "Unlock color N, #XXXXXX" with a
+  closed one. A locked band shows its lock at rest, without hover or focus; the band itself is unchanged, with no
+  tint, border or label. Locks are kept by position, not in the address, so a reload unlocks every band. A band
+  added by a "+" is unlocked.
 - No motion beyond the 150 ms reveals, the strip links' 160 ms underline and Generate's 160 ms hover. New colors
   show at once.
 - The address always holds the palette on screen, in its one form: `/palette` for the sample, `/palette?colors=...`

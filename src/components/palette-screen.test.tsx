@@ -40,9 +40,13 @@ type Edits = {
   onRemove: (index: number) => void;
   onSet: (index: number, hex: string) => void;
   onInvalidHex: () => void;
+  locked: readonly boolean[];
+  onToggleLock: (index: number) => void;
 };
 const view = vi.hoisted(
   (): Edits => ({
+    locked: [],
+    onToggleLock: () => {},
     onCopy: async () => {},
     onInsert: () => {},
     onRemove: () => {},
@@ -287,6 +291,61 @@ describe("PaletteScreen Generate", () => {
     expect(renderFooter(opened)).toContain("New palette");
     vi.advanceTimersByTime(500);
     expect(renderFooter(opened)).not.toContain("New palette");
+  });
+});
+
+describe("PaletteScreen locks", () => {
+  const opened = ["#FF0000", "#00FF00", "#0000FF"];
+
+  it("keeps a locked band's color on Generate and changes the others", () => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    view.onToggleLock(1);
+    generateButton(opened).onClick?.();
+    const strip = renderFooter(opened);
+    const colors = colorsIn(entries[0]);
+    expect(colors).toHaveLength(3);
+    expect(colors[1]).toBe("00FF00");
+    expect(colors).not.toEqual(["FF0000", "00FF00", "0000FF"]);
+    expect(strip).toContain("New palette");
+  });
+
+  it("changes nothing with every band locked and says All colors are locked", () => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    for (const index of [0, 1, 2]) view.onToggleLock(index);
+    generateButton(opened).onClick?.();
+    let strip = renderFooter(opened);
+    expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
+    expect(strip).toContain("All colors are locked");
+    expect(strip).not.toContain("New palette");
+    expect(press(page.body)).toBe(true);
+    strip = renderFooter(opened);
+    expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
+    expect(strip).toContain("All colors are locked");
+  });
+
+  it("follows its band through add, remove and edit, and a new band is unlocked", () => {
+    const [F, T] = [false, true];
+    renderFooter(SAMPLE_PALETTE);
+    view.onToggleLock(1);
+    renderFooter(SAMPLE_PALETTE);
+    expect(view.locked).toEqual([F, T, F, F, F]);
+    view.onInsert(0);
+    renderFooter(SAMPLE_PALETTE);
+    expect(view.locked).toEqual([F, F, T, F, F, F]);
+    view.onInsert(2);
+    renderFooter(SAMPLE_PALETTE);
+    expect(view.locked).toEqual([F, F, T, F, F, F, F]);
+    view.onRemove(0);
+    renderFooter(SAMPLE_PALETTE);
+    expect(view.locked).toEqual([F, T, F, F, F, F]);
+    view.onSet(1, "#123456");
+    renderFooter(SAMPLE_PALETTE);
+    expect(view.locked).toEqual([F, T, F, F, F, F]);
+    view.onToggleLock(1);
+    renderFooter(SAMPLE_PALETTE);
+    expect(view.locked).toEqual([F, F, F, F, F, F]);
   });
 });
 

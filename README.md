@@ -18,9 +18,11 @@ A person writes the issues; coding agents build them into pull requests; the per
   </tr>
 </table>
 
-Hover or focus a band to show two buttons under its hex code (beside it on short phone bands): copy (the strip confirms it) and remove (hidden at two bands). Touch screens always show them. Click a band's hex code, or press Enter on it, to type a new one; Escape keeps the old color.
+Hover or focus a band to show three buttons under its hex code (beside it on short phone bands): copy (the strip confirms it), lock and remove (hidden at two bands). Touch screens always show them. Click a band's hex code, or press Enter on it, to type a new one; Escape keeps the old color.
 
-Generate in the strip, or Space, replaces every color with a new palette of the same size; the address follows.
+Generate in the strip, or Space, replaces every unlocked color with a new palette of the same size; the address follows.
+
+The padlock under a color locks it, so Generate keeps it. Locks last until a reload.
 
 `/palette?colors=FF0000-00FF00-0000FF` opens that palette (2 to 10 colors, six hex digits each); any other value opens the sample palette. The address follows every edit, so a bookmark or a reload gives back the palette on screen.
 
@@ -49,7 +51,7 @@ CI runs the same four on every pull request.
 ## Where things are
 
 - `src/lib/color.ts`: contrast math (WCAG 2.2), the text color picked for each band, and conversion to and from OKLCH.
-- `src/lib/harmony.ts`: `generatePalette`, the rule for a new palette from a seed (harmony scheme, even lightness), and `generateNewPalette`, which never gives back the palette on screen.
+- `src/lib/harmony.ts`: `generatePalette`, the rule for a new palette from a seed (harmony scheme, even lightness), and `generateNewPalette`, which keeps the locked colors and never gives back the palette on screen.
 - `src/lib/export.ts`: the palette as CSS variables, a Tailwind theme and JSON design tokens.
 - `src/components/palette-view.tsx`: the full-screen bands.
 - `src/app/page.tsx`: the home page.

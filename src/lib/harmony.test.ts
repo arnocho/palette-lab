@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { hexToOklch } from "./color";
 import { generateNewPalette, generatePalette } from "./harmony";
-import { MAX_BANDS, MIN_BANDS } from "./palette";
+import { MAX_BANDS, MIN_BANDS, SAMPLE_PALETTE } from "./palette";
 
 const COUNTS = Array.from({ length: MAX_BANDS - MIN_BANDS + 1 }, (_, i) => MIN_BANDS + i);
 const SEEDS = Array.from({ length: 200 }, (_, i) => i);
@@ -101,5 +101,26 @@ describe("generateNewPalette", () => {
     for (const count of COUNTS) {
       expect(generateNewPalette(generatePalette(count, 1), seeds(2, 3))).toHaveLength(count);
     }
+  });
+
+  it("keeps each locked color in its place and gives each unlocked band the new palette's color", () => {
+    const expected = generatePalette(5, 9);
+    expected[0] = SAMPLE_PALETTE[0];
+    expected[2] = SAMPLE_PALETTE[2];
+    expect(generateNewPalette(SAMPLE_PALETTE, seeds(9), [true, false, true, false, false])).toEqual(expected);
+  });
+
+  it("returns null when every color is locked, drawing no seed", () => {
+    const nextSeed = vi.fn(() => 1);
+    expect(generateNewPalette(SAMPLE_PALETTE, nextSeed, [true, true, true, true, true])).toBeNull();
+    expect(nextSeed).not.toHaveBeenCalled();
+  });
+
+  it("draws again when the kept and new colors give the palette on screen", () => {
+    const current = generatePalette(5, 7);
+    const expected = generatePalette(5, 8);
+    expected[0] = current[0] ?? "";
+    expected[1] = current[1] ?? "";
+    expect(generateNewPalette(current, seeds(7, 8), [true, true, false, false, false])).toEqual(expected);
   });
 });
