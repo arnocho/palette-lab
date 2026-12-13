@@ -48,15 +48,32 @@ export function letterColors(palette: readonly string[], k: number): string[] {
   );
 }
 
+type Printed = { hex: string; text: HomeText };
+
+/**
+ * A palette laid as overlapping sheets: each color with the ink or white it prints in, and between each two
+ * the color /palette would insert, with its own.
+ */
+export function sheetsOf(palette: readonly string[]): { sheets: Printed[]; overlaps: Printed[] } {
+  const colors = palette.map(normalizeHex);
+  return {
+    sheets: colors.map((hex) => ({ hex, text: textOn(hex) })),
+    overlaps: colors.slice(1).map((next, k) => {
+      const hex = midpointColor(colors[k] ?? "", next);
+      return { hex, text: textOn(hex) };
+    }),
+  };
+}
+
 export type HomeView = {
   /** 0 to 7, wrapped. */
   index: number;
   /** "n/8". */
   count: string;
   palette: string[];
-  sheets: { hex: string; text: HomeText; letters: string[] }[];
+  sheets: (Printed & { letters: string[] })[];
   /** The color between sheet k and sheet k + 1, as /palette inserts it. */
-  overlaps: { hex: string; text: HomeText }[];
+  overlaps: Printed[];
 };
 
 /** Everything the home page prints for palette `index`. */
@@ -64,14 +81,12 @@ export function homeView(index: number): HomeView {
   const total = HOME_PALETTES.length;
   const wrapped = ((index % total) + total) % total;
   const palette = (HOME_PALETTES[wrapped] ?? []).map(normalizeHex);
+  const { sheets, overlaps } = sheetsOf(palette);
   return {
     index: wrapped,
     count: `${wrapped + 1}/${total}`,
     palette,
-    sheets: palette.map((hex, k) => ({ hex, text: textOn(hex), letters: letterColors(palette, k) })),
-    overlaps: palette.slice(1).map((next, k) => {
-      const hex = midpointColor(palette[k] ?? "", next);
-      return { hex, text: textOn(hex) };
-    }),
+    sheets: sheets.map((sheet, k) => ({ ...sheet, letters: letterColors(palette, k) })),
+    overlaps,
   };
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { parkinsans } from "@/components/parkinsans";
+import { SiteStrip } from "@/components/site-strip";
 import { useOverlapReach } from "@/components/use-overlap-reach";
 import { paletteAddress } from "@/lib/palette";
 import { HOME_INK, HOME_PALETTES, HOME_WHITE, homeView, type HomeView } from "@/lib/sheets";
@@ -14,7 +15,7 @@ const COPIED_MS = 1300;
 const sheetTextDelay = (k: number) => k * 70 + 200;
 const overlapTextDelay = (k: number) => k * 70 + 340;
 
-type Vars = CSSProperties & Record<`--${string}`, string>;
+export type Vars = CSSProperties & Record<`--${string}`, string>;
 
 /** The hex codes in print order: five sheets, then four overlaps. */
 function codesOf(view: HomeView): string[] {
@@ -111,12 +112,7 @@ export function HomeSheets() {
       style={colorsOf(view)}
       data-arriving={arriving}
     >
-      <header className={styles.bar}>
-        <span className={styles.name}>palette-lab</span>
-        <Link href="/about" className={styles.barLink}>
-          About
-        </Link>
-      </header>
+      <SiteStrip link={{ href: "/about", label: "About" }} className={styles.bar} />
 
       <main>
         <div aria-hidden="true">
