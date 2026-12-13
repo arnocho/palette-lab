@@ -22,7 +22,7 @@ Hover or focus a band to show two buttons under its hex code (beside it on short
 
 `/palette?colors=FF0000-00FF00-0000FF` opens that palette (2 to 10 colors, six hex digits each); any other value opens the sample palette.
 
-`/` is the home page: five overlapping sheets of a showcase palette. Click a hex code to copy it, Next palette shows another, and Open the palette leads to `/palette`.
+`/` is the home page: five overlapping sheets of a showcase palette. Click a hex code to copy it, Next palette shows another, and Open the palette opens the palette on show at its address.
 
 The About link in the bar opens `/about`, a page that presents palette-lab and links back to the palette.
 
