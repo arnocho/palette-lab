@@ -34,9 +34,11 @@ export function contrastRatio(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/** The text color, INK or PAPER, that reads best on the given background. */
-export function readableTextColor(background: string): typeof INK | typeof PAPER {
-  return contrastRatio(background, INK) >= contrastRatio(background, PAPER) ? INK : PAPER;
+/** The text color, INK or PAPER unless another dark and light pair is given, that reads best on the background. */
+export function readableTextColor(background: string): typeof INK | typeof PAPER;
+export function readableTextColor<T extends string>(background: string, dark: T, light: T): T;
+export function readableTextColor(background: string, dark: string = INK, light: string = PAPER): string {
+  return contrastRatio(background, dark) >= contrastRatio(background, light) ? dark : light;
 }
 
 /** The colors, normalized and in order, that reach `minRatio` against the background. */

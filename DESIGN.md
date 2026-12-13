@@ -16,7 +16,7 @@ No other color in the interface. The palette colors are the only color on screen
 
 ## Type
 
-- Display: Anybody, variable, weight 800, width 60%. Used for hex codes only, except the home headline (below), set large with `clamp()`, shrinking to fit its band but never below 24 px.
+- Display: Anybody, variable, weight 800, width 60%. Used for hex codes only, set large with `clamp()`, shrinking to fit its band but never below 24 px. The home page uses Parkinsans instead (below).
 - Text: IBM Plex Sans 400, 500 and 600 for everything else. Body text never below 16 px; the bar uses 14 px labels.
 
 ## Layout
@@ -54,22 +54,29 @@ No other color in the interface. The palette colors are the only color on screen
 
 ## Home page
 
-`/` presents palette-lab: a huge headline catches the colors of palettes drifting beside it. Its one action, Open the
-palette, leads to the palette screen at `/palette`.
+`/` presents palette-lab: five flat sheets of a showcase palette fill the screen and overlap, and each overlap shows
+the color between the two (`midpointColor`, as the "+" on `/palette` adds it). Its one action, Open the palette,
+leads to `/palette`. Built in `src/components/home-sheets.tsx`; its color rules are in `src/lib/sheets.ts`.
 
-- A top bar, 48 px high, on `ink`: the name on the left, the About link on the right, styled as in the palette bar.
-- Headline "Fill the screen with color" in Anybody 800, width 60%, line height 0.88, `paper`:
-  `clamp(4rem, 19vw, 9rem)`, `clamp(5rem, 13vw, 12rem)` from 1024 px. Words never break inside.
-- Each letter takes a color from `SHOWCASE_PALETTES` (`src/lib/palette.ts`), kept to those reaching 3:1 on `ink`.
-  It shows at once under the pointer and fades back over 900 ms. On touch screens the letters always show their colors.
-- The picture is the showcase palettes in columns: 3 on phones, 4 from 768 px, bands 80 px high, 112 px from 768 px,
-  12 px `ink` gaps between columns and between palettes. Hex codes on the bands at 24 px, Anybody 800, width 60%, in
-  `readableTextColor`. The columns drift up and down, each over 64 to 88 s, out of step, and stand still under
-  `prefers-reduced-motion`.
-- Phones: headline, a line of text, the action, then the columns 60svh high below. From 1024 px: the text left (7fr),
-  the columns right (5fr), from under the bar to the bottom of the screen.
-- The action is the text pages' primary action. Text is Plex Sans 1.125rem in `paper-muted`.
-- The two exceptions above, motion over 300 ms and the display face outside hex codes, hold on `/` only.
+- Light: a white ground and a white 60 px strip (56 px on rows) with the name on the left and About on the right.
+  Parkinsans only, no other face. Text prints in ink `#08060C` or white, whichever contrasts more
+  (`readableTextColor` with that pair). The product's `ink`, `paper` and bar tokens are not used here.
+- The sheets walk the eight `SHOWCASE_PALETTES` from `#FFD23F #FF7A1A #E83F6F #7B2CBF #2EC4B6` on. Next palette
+  shows the next, and the count reads `n/8`.
+- Small text may sit on a sheet or an overlap: on all eight palettes it reaches 4.5:1 or more, measured in
+  `src/lib/sheets.test.ts`. Text that would not goes on an ink or white chip.
+- Each sheet carries its hex code (15 px, 14 px on rows) and one word of the headline "Fill the screen with color",
+  the largest text: `clamp(2.5rem, …, 6rem)`, never under 24 px. Overlap codes are 12.5 px, 12 px on rows. The
+  caption is 16 px. Square-cut sheets: no shadow, gradient or radius.
+- Wide and landscape: five leaning columns. Below 1000 px or in portrait: five rows. One screen, no scroll.
+- Motion: the sheets slide in and settle in about 1 s, then each drifts up by 6 px or less over 4.8 to 7 s, out of
+  step; the drift moves only the colors, never the print. Near the pointer, on a tap or while an overlap code has
+  keyboard focus, the overlap widens, short of any small print. A headline letter takes another color that reads
+  on its sheet under the pointer and fades back over 900 ms. Under `prefers-reduced-motion` nothing slides, drifts
+  or widens, and a palette change is instant.
+- The pill, Open the palette, is the one primary action. Buttons and the strip have a plain hover and the 3 px ring;
+  on an overlap code the ring is ink on a 2 px white rim.
+- These lift the product-wide color, type, chrome and motion lines above on `/` only.
 
 ## Avoid
 

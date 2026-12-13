@@ -68,6 +68,11 @@ describe("readableTextColor", () => {
   it("returns one of the two text colors", () => {
     expect([INK, PAPER]).toContain(readableTextColor("#808080"));
   });
+
+  it("picks the better of a given pair", () => {
+    expect(readableTextColor("#7B2CBF", "#08060C", "#FFFFFF")).toBe("#FFFFFF");
+    expect(readableTextColor("#FFD23F", "#08060C", "#FFFFFF")).toBe("#08060C");
+  });
 });
 
 describe("midpointColor", () => {
