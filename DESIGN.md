@@ -109,13 +109,16 @@ styled in `palette.module.css`.
   hover anywhere along its 44 px seam or on focus, and always on touch screens. It sits at the far end of its seam,
   8 px in: the right end on stacked bands, the bottom end side by side. Short phone bands, with the buttons beside the
   hex code, keep 52 px clear at their right end for it.
-- Under a band's hex code (beside it on phone bands under 6.5rem high), round white copy, lock and remove buttons with
-  ink glyphs, 44 px, 8 px apart, fade in and rise over 150 ms on hover or focus, and are always shown on touch
-  screens. Remove is hidden at 2 bands.
+- Under a band's hex code (beside it on phone bands under 6.5rem high), round white copy, lock, shades and remove
+  buttons with ink glyphs, 44 px, 8 px apart (4 px on those short phone bands, and 4 px from the code, so nine bands
+  fit at 360 px), fade in and rise over 150 ms on hover or focus, and are always shown on touch screens. Remove is
+  hidden at 2 bands.
 - Lock, right after copy, is "Lock color N, #XXXXXX" with an open padlock, or "Unlock color N, #XXXXXX" with a
   closed one. A locked band shows its lock at rest, without hover or focus; the band itself is unchanged, with no
   tint, border or label. Locks are kept by position, not in the address, so a reload unlocks every band. A band
   added by a "+" is unlocked.
+- Shades, right before remove, is "Shades of color N, #XXXXXX" with a swatch cut into steps. It opens the band's
+  shades view (see Views over the palette).
 - No motion beyond the 150 ms reveals, the strip links' 160 ms underline and Generate's 160 ms hover. New colors
   show at once.
 - The address always holds the palette on screen, in its one form: `/palette` for the sample, `/palette?colors=...`
@@ -125,20 +128,41 @@ styled in `palette.module.css`.
 ## Views over the palette
 
 A view shows something about the palette on `/palette` in place of the bands. The export view, in
-`src/components/export-view.tsx`, is the first; those that follow behave the same.
+`src/components/export-view.tsx`, is the first, and the shades view the second. What they share is in
+`src/components/view-over-palette.tsx`; views that follow behave the same.
 
 - It is a modal dialog (`showModal`) that covers the palette from the strip's lower edge (`--strip-height` in
   `palette.module.css`) to the bottom of the screen, on white, in Parkinsans, with no shadow, radius or motion.
 - The strip stays in sight and its status keeps reporting, but its links and actions cannot be used. No palette key
   acts: not Space, E, or Cmd+Z and Ctrl+Z.
-- Opening moves focus into the view, onto its one primary action. Tab stays inside the view.
-- Its controls sit in a bar at its top: the choices on the left, then the primary action and Close on the right;
-  under 640 px those two keep the top row and the choices wrap below. Controls keep the strip's measures: 44 px,
-  the pill for the one primary action, plain text buttons for the rest, a 3 px ink ring. A choice on show is
-  underlined and 700, so it reads by shape and weight.
-- Escape and Close both close it, and focus returns to the action that opened it.
-- Its text sits on the white ground, never on a palette color, at 1rem with its line breaks and indentation kept.
-  Long text scrolls inside the view, both ways; the page never scrolls sideways.
+- Opening moves focus into the view, onto its one primary action (in the shades view, the base shade). Tab stays
+  inside the view.
+- A view of text keeps its controls in a bar at its top: the choices on the left, then the primary action and Close
+  on the right; under 640 px those two keep the top row and the choices wrap below. Controls keep the strip's
+  measures: 44 px, the pill for the one primary action, plain text buttons for the rest, a 3 px ink ring. A choice on
+  show is underlined and 700, so it reads by shape and weight.
+- Escape and Close both close it, and focus returns to the control that opened it.
+- A view of text sets it on the white ground, never on a palette color, at 1rem with its line breaks and indentation
+  kept. Long text scrolls inside the view, both ways; the page never scrolls sideways.
+- A view of colors has no bar: its colors take the whole view, as the bands take the screen, and its Close is a round
+  band button.
+
+### Shades view
+
+A band's eleven shades (`shadeScale` in `src/lib/shades.ts`), in `src/components/shades-view.tsx`, labelled "Shades
+of color N, #XXXXXX".
+
+- Eleven full bands, 50 to 950, fill the view with no scroll: stacked below 768 px (about 49 px high at 360 by 640),
+  side by side from 768 px, as the palette's bands.
+- Each prints its step and its six digits, and the step that holds the color itself (`shadeBaseIndex`) adds "base".
+  All of it is large text, 24 px 700 in `textOn`; from 1000 px in landscape the code is 36 px. It reads left to
+  right when stacked and bottom to top side by side, centred, with 57 px kept clear at the right end (stacked) or the
+  top (side by side) for Close.
+- Each shade is one button, "Copy shade 600, #47726A, base". A click, a tap, Enter or Space copies its code, and the
+  strip says "Copied #XXXXXX"; a refused clipboard says nothing. No hover tint. Its ring is 3 px in its print color,
+  6 px inside its edge.
+- Close, round, white and 44 px with an ink ×, sits over the first shade 8 px in: at its right end when stacked, at
+  its top side by side. Tab reaches it first. Its ring is ink on a 2 px white rim and may run onto the strip.
 
 ## Avoid
 

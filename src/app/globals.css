@@ -42,7 +42,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* The hex code with the copy, lock and remove buttons under it. */
+/* The hex code with the band buttons under it. */
 .band-body {
   display: flex;
   flex-direction: column;
@@ -56,6 +56,8 @@ body {
   @container (max-height: 6.5rem) {
     .band-body {
       flex-direction: row;
+      /* 4 px, as between the buttons: see .hex in palette.module.css */
+      gap: 4px;
       /* the seam's "+" at the band's right end: 44 px and its 8 px inset */
       margin-inline-end: 3.25rem;
     }

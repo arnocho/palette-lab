@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hexToOklch } from "./color";
-import { SHADE_STEPS, shadeScale } from "./shades";
+import { SHADE_STEPS, shadeBaseIndex, shadeScale } from "./shades";
 
 // The issue's table, kept here so the test does not read the targets from the code it checks.
 const TARGETS = [0.97, 0.93, 0.87, 0.79, 0.7, 0.62, 0.54, 0.46, 0.38, 0.3, 0.22];
@@ -23,6 +23,18 @@ function hueDistance(a: number, b: number): number {
 describe("SHADE_STEPS", () => {
   it("names the eleven steps, 50 to 950", () => {
     expect(SHADE_STEPS).toEqual([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]);
+  });
+});
+
+describe("shadeBaseIndex", () => {
+  it.each(OWN_STEP)("puts %s at %i, where shadeScale keeps it", (hex, step) => {
+    const i = shadeBaseIndex(hex);
+    expect(SHADE_STEPS[i]).toBe(step);
+    expect(shadeScale(hex)[i]).toBe(hex);
+  });
+
+  it("throws on a code that is not six hex digits", () => {
+    expect(() => shadeBaseIndex("#FFF")).toThrow();
   });
 });
 

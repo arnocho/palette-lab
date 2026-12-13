@@ -241,12 +241,73 @@
   }
 }
 
+/* ---------- the shades view ---------- */
+
+/* The shades take the whole view, as the bands take the screen. Overflow stays visible (the modal dialog would
+   scroll): on a phone the first shade is about 49 px high, and Close's ring runs onto the strip's white edge. */
+.shadesView {
+  padding: 0;
+  overflow: visible;
+}
+
+/* A shade is one button over its whole band. Its print, step, code and "base", is large text (24 px, 700), so it
+   may sit on the color; on phones a 57 px reserve at the right end keeps every row clear of Close, from md the same
+   reserve at the top. */
+.shade {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 57px 0 5px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.shadeText {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+@media (min-width: 48rem) {
+  .shade { padding: 57px 5px 5px; }
+  .shadeText {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg); /* reads bottom to top, as the bands' codes */
+  }
+}
+/* the one-row layout has the room for the codes at 36 px */
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .shadeHex { font-size: 2.25rem; }
+}
+
+/* Close, round as the band buttons: at the right end of the first row on phones, at the top of the first column
+   from md, 8 px in. */
+.shadesClose {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  translate: 0 -50%;
+}
+@media (min-width: 48rem) {
+  .shadesClose {
+    top: 8px;
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
 /* ---------- bands ---------- */
 
 /* Hex codes: heavy and large, horizontal on phones, vertical in side-by-side bands.
    The size shrinks to fit its band (the li is a size container), never below 24 px.
-   Six Parkinsans figures run up to 4.4em (CCCCCC is 4.36em). Side by side, the copy, lock and remove buttons, their
-   gaps and 8 px of slack (10.25rem) share the band's length with them. */
+   Six Parkinsans figures run up to 4.4em (CCCCCC is 4.36em). Side by side, the four 44 px buttons, their three 8 px
+   gaps, the 8 px gap to the code and 8 px of slack (13.5rem) share the band's length with them. */
 .hex {
   --hex-ample: clamp(2.25rem, 1.5rem + 3vw, 4.5rem);
   font-size: max(1.5rem, min(var(--hex-ample), calc(100cqh - 3.75rem), 22cqw));
@@ -257,16 +318,18 @@
 }
 
 /* Phone bands too short to stack the hex over the buttons: the buttons go beside it (see .band-body), and the hex
-   shares the band's width with them, their gaps and the 52 px kept for the seam's "+" (13rem). */
+   shares the band's width with the four buttons, their three gaps, the gap to the code and the 52 px kept for the
+   seam's "+" (15.25rem). The gaps are 4 px here, not 8: at 360 px wide, nine bands of CCCCCC fit at 24 px only so. */
 @media (max-width: 47.99rem) {
   @container (max-height: 6.5rem) {
-    .hex { font-size: max(1.5rem, min(var(--hex-ample), 80cqh, 22cqw, calc((100cqw - 13rem) / 4.4))); }
+    .hex { font-size: max(1.5rem, min(var(--hex-ample), 80cqh, 22cqw, calc((100cqw - 15.25rem) / 4.4))); }
+    .bandActions { gap: 4px; }
   }
 }
 
 @media (min-width: 48rem) {
   .hex {
-    font-size: max(1.5rem, min(var(--hex-ample), 60cqw, calc((100cqh - 10.25rem) / 4.4)));
+    font-size: max(1.5rem, min(var(--hex-ample), 60cqw, calc((100cqh - 13.5rem) / 4.4)));
     writing-mode: vertical-rl;
     transform: rotate(180deg); /* reads bottom to top */
   }
@@ -312,3 +375,10 @@
   outline-color: var(--ink);
   box-shadow: 0 0 0 2px var(--paper);
 }
+/* A shade's ring is in its print color and inside its band, which fills the view to its edges. */
+.shadesView .shade:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -6px;
+}
+/* Close sits on a shade and its ring may run onto the strip: ink on a white rim, as on a seam. */
+.shadesView .shadesClose:focus-visible { box-shadow: 0 0 0 2px var(--paper); }

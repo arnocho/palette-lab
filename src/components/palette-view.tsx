@@ -13,9 +13,12 @@ type PaletteViewProps = {
   onSet: (index: number, hex: string) => void;
   onInvalidHex: () => void;
   onToggleLock: (index: number) => void;
+  /** Opens the band's shades; the button is where focus goes back when they close. */
+  onShades: (index: number, opener: HTMLElement) => void;
 };
 
-const ACTION_CLASS = `flex size-11 cursor-pointer items-center justify-center rounded-full ${styles.action}`;
+/** A round white control with an ink glyph, 44 px: the band's buttons, and the controls of a view that shows colors. */
+export const ACTION_CLASS = `flex size-11 cursor-pointer items-center justify-center rounded-full ${styles.action}`;
 
 // A band's buttons show while the band (not its seam) is hovered or one of them has keyboard focus, and always on
 // touch screens. Each button carries it, rather than their row, so a locked band's lock can stay shown.
@@ -32,10 +35,19 @@ const GLYPH_PROPS = {
   className: "size-5",
 } as const;
 
+/** The × of remove, and of a round Close. */
+export function CrossGlyph() {
+  return (
+    <span aria-hidden="true" className="text-2xl leading-none font-medium">
+      ×
+    </span>
+  );
+}
+
 /**
  * Full-bleed palette: one band per color, the hex code set large and printed in ink or white.
  * The hex code is a button: it opens a field in its place, where Enter sets a typed code and Escape keeps the color.
- * Hovering a band (not its seam) or focusing it shows three buttons under the code: copy, lock, and remove (hidden at MIN_BANDS). A locked band's lock is always shown. Between two bands a "+" button inserts their midpoint, up to MAX_BANDS.
+ * Hovering a band (not its seam) or focusing it shows four buttons under the code: copy, lock, shades, and remove (hidden at MIN_BANDS). A locked band's lock is always shown. Between two bands a "+" button inserts their midpoint, up to MAX_BANDS.
  * Bands stack on narrow screens and sit side by side from the md breakpoint.
  */
 export function PaletteView({
@@ -47,6 +59,7 @@ export function PaletteView({
   onSet,
   onInvalidHex,
   onToggleLock,
+  onShades,
 }: PaletteViewProps) {
   const growable = canInsert(colors);
   const shrinkable = canRemove(colors);
@@ -159,7 +172,7 @@ export function PaletteView({
                   {hex.slice(1)}
                 </button>
               )}
-              <div className="group/actions relative flex gap-2 md:flex-col">
+              <div className={`group/actions relative flex gap-2 md:flex-col ${styles.bandActions}`}>
                 {/* The ink is on the glyphs, not the buttons: they keep the band's color so the focus ring reaches 3:1. */}
                 <button
                   type="button"
@@ -185,6 +198,18 @@ export function PaletteView({
                     <path d={isLocked ? "M8 11V7a4 4 0 0 1 8 0v4" : "M8 11V7a4 4 0 0 1 7.75-1.4"} />
                   </svg>
                 </button>
+                <button
+                  type="button"
+                  aria-label={`Shades of color ${index + 1}, ${hex}`}
+                  onClick={(event) => onShades(index, event.currentTarget)}
+                  className={ACTION_CLASS + REVEAL_CLASS}
+                >
+                  {/* A swatch cut into steps. */}
+                  <svg {...GLYPH_PROPS}>
+                    <rect x="4" y="4" width="16" height="16" rx="2" />
+                    <path d="M4 9.33h16M4 14.67h16" />
+                  </svg>
+                </button>
                 {shrinkable ? (
                   <button
                     type="button"
@@ -192,12 +217,7 @@ export function PaletteView({
                     onClick={() => remove(index)}
                     className={ACTION_CLASS + REVEAL_CLASS}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="text-2xl leading-none font-medium"
-                    >
-                      ×
-                    </span>
+                    <CrossGlyph />
                   </button>
                 ) : null}
               </div>
