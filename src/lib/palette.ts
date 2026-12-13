@@ -1,7 +1,42 @@
-import { midpointColor } from "@/lib/color";
+import { midpointColor, normalizeHex } from "@/lib/color";
 
 /** The palette shown before any generation exists. Five colors, left to right. */
 export const SAMPLE_PALETTE = ["#243B4A", "#47726A", "#D9C27E", "#E98A5B", "#B8D4E3"] as const;
+
+/** Whether the palette is the sample palette, band for band, in any letter case. */
+export function isSamplePalette(colors: readonly string[]): boolean {
+  return colors.length === SAMPLE_PALETTE.length && colors.every((c, i) => normalizeHex(c) === SAMPLE_PALETTE[i]);
+}
+
+const ADDRESS_PARAM = "colors";
+const ADDRESS_SEPARATOR = "-";
+// Stricter than normalizeHex, which also takes "#" and spaces: an address spells each color one way only.
+const ADDRESS_COLOR = /^[0-9a-f]{6}$/i;
+
+/** The palette an address asks for: the first `colors` value, 2 to 10 six-digit hex codes joined by hyphens. Anything else gives the sample palette. */
+export function paletteFromSearchParams(params: Record<string, string | string[] | undefined>): readonly string[] {
+  const raw = params[ADDRESS_PARAM];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const parts = value?.split(ADDRESS_SEPARATOR) ?? [];
+  if (parts.length < MIN_BANDS || parts.length > MAX_BANDS || !parts.every((part) => ADDRESS_COLOR.test(part))) {
+    return SAMPLE_PALETTE;
+  }
+  return parts.map(normalizeHex);
+}
+
+/** The query that carries a palette in an address: empty for the sample, `?colors=...` in upper case otherwise. */
+export function paletteQuery(colors: readonly string[]): string {
+  if (isSamplePalette(colors)) {
+    return "";
+  }
+  const value = colors.map((c) => normalizeHex(c).slice(1)).join(ADDRESS_SEPARATOR);
+  return `?${ADDRESS_PARAM}=${value}`;
+}
+
+/** The one address of a palette: `/palette` for the sample, `/palette?colors=...` in upper case otherwise. */
+export function paletteAddress(colors: readonly string[]): string {
+  return `/palette${paletteQuery(colors)}`;
+}
 
 /** The product's eight showcase palettes, the sample palette first. Five colors each, from warm to cool, muted to bright. */
 export const SHOWCASE_PALETTES: readonly (readonly string[])[] = [

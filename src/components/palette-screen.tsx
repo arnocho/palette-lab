@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { PaletteView } from "@/components/palette-view";
 import { parkinsans } from "@/components/parkinsans";
-import { insertMidpoint, removeAt } from "@/lib/palette";
+import { insertMidpoint, isSamplePalette, paletteAddress, paletteQuery, removeAt } from "@/lib/palette";
 import { HOME_INK, HOME_WHITE } from "@/lib/sheets";
 import { SOURCE_URL } from "@/lib/site";
 import styles from "./palette.module.css";
@@ -17,13 +17,22 @@ type PaletteScreenProps = {
   colors: readonly string[];
 };
 
-/** The whole screen: the top strip, which links to the source and the about page and reports what was copied, and the palette. */
+/**
+ * The whole screen: the top strip, which links to the source and the about page and reports what was copied, and
+ * the palette. The address always holds the palette on screen in its one form, so a bookmark or a reload gives it back.
+ */
 export function PaletteScreen({ colors }: PaletteScreenProps) {
   const [palette, setPalette] = useState<readonly string[]>(colors);
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Each edit replaces the history entry rather than adding one, so Back leaves the screen. Next keeps its router in
+  // step with replaceState.
+  useEffect(() => {
+    window.history.replaceState(null, "", paletteAddress(palette) + window.location.hash);
+  }, [palette]);
 
   function insert(index: number) {
     setPalette((current) => insertMidpoint(current, index));
@@ -53,14 +62,14 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
           <a href={SOURCE_URL} className={styles.stripLink}>
             Source code
           </a>
-          <Link href="/about" className={styles.stripLink}>
+          <Link href={`/about${paletteQuery(palette)}`} className={styles.stripLink}>
             About
           </Link>
         </div>
         <span className={styles.status}>
           {/* Mounted from the first render so screen readers announce the change. */}
           <span role="status">{copied ? `Copied ${copied}` : ""}</span>
-          {copied ? null : "Sample palette"}
+          {copied || !isSamplePalette(palette) ? null : "Sample palette"}
         </span>
       </header>
       <main className="flex min-h-0 flex-1 flex-col">

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { normalizeHex, readableTextColor } from "@/lib/color";
-import { SAMPLE_PALETTE } from "@/lib/palette";
+import { paletteAddress, paletteFromSearchParams, SAMPLE_PALETTE } from "@/lib/palette";
 import { SOURCE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -10,8 +11,11 @@ export const metadata: Metadata = {
     "What palette-lab is and how to use it: copy a hex code, add a color between two bands, remove a band.",
 };
 
-/** A text page that presents palette-lab, with the sample palette as its only color, and sends the visitor to it. */
-export default function AboutPage() {
+/**
+ * A text page that presents palette-lab, with the sample palette as its only color, and sends the visitor to the
+ * palette the address carries: the one they came from.
+ */
+export default function AboutPage({ searchParams }: PageProps<"/about">) {
   return (
     <main>
       <section className="mx-auto max-w-2xl px-4 pt-16 pb-12 md:px-8 md:pt-24">
@@ -49,12 +53,11 @@ export default function AboutPage() {
           <li>Add a color between two bands with the + button where they meet.</li>
           <li>Remove a band with the × button under its hex code.</li>
         </ul>
-        <Link
-          href="/palette"
-          className="mt-10 inline-flex h-12 items-center bg-paper px-6 font-semibold text-ink hover:bg-paper-muted"
-        >
-          Open the palette
-        </Link>
+        {/* With Cache Components, searchParams may only be awaited under Suspense. The fallback is the same block,
+            so nothing moves when the address arrives. */}
+        <Suspense fallback={<OpenPalette href="/palette" />}>
+          <AddressedOpenPalette searchParams={searchParams} />
+        </Suspense>
         <p className="mt-12 text-paper-muted">
           palette-lab is the test bench of a software factory.{" "}
           <a href={SOURCE_URL} className="text-paper underline underline-offset-4">
@@ -63,5 +66,20 @@ export default function AboutPage() {
         </p>
       </section>
     </main>
+  );
+}
+
+async function AddressedOpenPalette({ searchParams }: Pick<PageProps<"/about">, "searchParams">) {
+  return <OpenPalette href={paletteAddress(paletteFromSearchParams(await searchParams))} />;
+}
+
+function OpenPalette({ href }: { href: string }) {
+  return (
+    <Link
+      href={href}
+      className="mt-10 inline-flex h-12 items-center bg-paper px-6 font-semibold text-ink hover:bg-paper-muted"
+    >
+      Open the palette
+    </Link>
   );
 }
