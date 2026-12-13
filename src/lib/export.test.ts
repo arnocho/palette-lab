@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXPORT_FORMATS, toCssVariables, toJsonTokens, toTailwindTheme } from "./export";
 import { MAX_BANDS, SAMPLE_PALETTE } from "./palette";
+import { SHADE_STEPS, shadeScale } from "./shades";
 
 const EXAMPLE = ["#243B4A", "#47726A"];
 
@@ -92,6 +93,48 @@ describe("export formats", () => {
         expect(() => format(["#243B4A", bad])).toThrow();
       }
     }
+  });
+});
+
+describe("export formats with shades", () => {
+  // Each color's eleven [name, hex] pairs, 50 to 950, built from the shade scale rather than from export.ts.
+  const shaded = EXAMPLE.flatMap((color, i) =>
+    shadeScale(color).map((hex, s) => [`${i + 1}-${SHADE_STEPS[s]}`, hex] as const),
+  );
+
+  it("leave the texts as they are when off", () => {
+    expect(toCssVariables(EXAMPLE, false)).toBe(EXAMPLE_CSS);
+    expect(toTailwindTheme(EXAMPLE, false)).toBe(EXAMPLE_TAILWIND);
+    expect(toJsonTokens(EXAMPLE, false)).toBe(EXAMPLE_JSON);
+  });
+
+  it("give two colors 22 CSS variables, palette-1-50 to palette-2-950, with the shade scale's values", () => {
+    expect(shaded).toHaveLength(22);
+    const lines = shaded.map(([name, hex]) => `  --palette-${name}: ${hex};\n`).join("");
+    expect(toCssVariables(EXAMPLE, true)).toBe(`:root {\n${lines}}\n`);
+  });
+
+  it("give two colors 22 Tailwind theme colors, color-palette-1-50 to color-palette-2-950", () => {
+    const lines = shaded.map(([name, hex]) => `  --color-palette-${name}: ${hex};\n`).join("");
+    expect(toTailwindTheme(EXAMPLE, true)).toBe(`@theme {\n${lines}}\n`);
+  });
+
+  it("give two colors 22 JSON tokens, \"1\" and \"2\" each holding \"50\" to \"950\" as single-color tokens", () => {
+    const palette = JSON.parse(toJsonTokens(EXAMPLE, true)).palette;
+    expect(Object.keys(palette)).toEqual(["1", "2"]);
+    EXAMPLE.forEach((color, i) => {
+      const group = palette[String(i + 1)];
+      expect(Object.keys(group)).toEqual(SHADE_STEPS.map(String));
+      shadeScale(color).forEach((hex, s) => {
+        expect(group[String(SHADE_STEPS[s])]).toEqual(JSON.parse(toJsonTokens([hex])).palette["1"]);
+      });
+    });
+  });
+
+  it("keep the color itself as one of its eleven shades, with no un-suffixed token", () => {
+    const css = toCssVariables(EXAMPLE, true);
+    expect(css).not.toMatch(/--palette-\d+:/);
+    for (const color of EXAMPLE) expect(css).toContain(`: ${color};`);
   });
 });
 
