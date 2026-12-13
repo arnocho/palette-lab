@@ -3,7 +3,7 @@ import { midpointColor } from "@/lib/color";
 /** The palette shown before any generation exists. Five colors, left to right. */
 export const SAMPLE_PALETTE = ["#243B4A", "#47726A", "#D9C27E", "#E98A5B", "#B8D4E3"] as const;
 
-/** The palettes the home page shows, the sample palette first. Five colors each, from warm to cool, muted to bright. */
+/** The product's eight showcase palettes, the sample palette first. Five colors each, from warm to cool, muted to bright. */
 export const SHOWCASE_PALETTES: readonly (readonly string[])[] = [
   SAMPLE_PALETTE,
   ["#1F2F6B", "#3E5FD9", "#7FB2F0", "#F2E86D", "#F36B4E"],

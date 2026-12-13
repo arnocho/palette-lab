@@ -1,19 +1,30 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { colorsWithContrast, INK, normalizeHex } from "@/lib/color";
-import { SHOWCASE_PALETTES } from "@/lib/palette";
+import { describe, expect, it, vi } from "vitest";
+import { homeView } from "@/lib/sheets";
 import Home from "./page";
+
+// next/font only runs inside the Next compiler.
+vi.mock("next/font/google", () => ({
+  Parkinsans: () => ({ className: "font-parkinsans", style: { fontFamily: "Parkinsans" } }),
+}));
+
+const FIRST = ["#FFD23F", "#FF7A1A", "#E83F6F", "#7B2CBF", "#2EC4B6"];
+const CAPTION =
+  "Each color takes a whole band of the screen, with its hex code. Copy one, add a color between two, or remove one. Free, no account.";
+
+function text(html: string): string {
+  return html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+}
 
 describe("Home page", () => {
   const html = renderToStaticMarkup(<Home />);
 
-  it("shows the bar with About, the headline and Open the palette, in order", () => {
+  it("has a strip with the name on the left and About on the right, above the sheets", () => {
     const at = [
       html.indexOf("<header"),
-      html.indexOf("palette-lab"),
-      html.search(/<a [^>]*href="\/about"[^>]*>(<span[^>]*>)?About</),
-      html.indexOf('<h1 aria-label="Fill the screen with color"'),
-      html.search(/<a [^>]*href="\/palette"[^>]*>Open the palette</),
+      html.indexOf("palette-lab<"),
+      html.search(/<a [^>]*href="\/about"[^>]*>About</),
+      html.indexOf("<main"),
     ];
     for (const position of at) {
       expect(position).toBeGreaterThan(-1);
@@ -21,29 +32,43 @@ describe("Home page", () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
 
-  it("gives every headline letter a palette color that reaches 3:1 on ink", () => {
-    const allowed = colorsWithContrast(SHOWCASE_PALETTES.flat(), INK, 3);
-    const h1 = html.slice(html.indexOf("<h1"), html.indexOf("</h1>"));
-    const letters = [...h1.matchAll(/--letter-color:(#[0-9A-F]{6})[^>]*>([^<])</g)];
-    expect(letters.map((m) => m[2]).join("")).toBe("Fillthescreenwithcolor");
-    for (const [, color] of letters) {
-      expect(allowed).toContain(color);
+  it("names the headline once", () => {
+    expect(html.match(/<h1[^>]*>([^<]*)<\/h1>/g)).toEqual([expect.stringContaining(">Fill the screen with color<")]);
+  });
+
+  it("lays five sheets in the first palette, each with its hex code and one headline word", () => {
+    const sheets = [...html.matchAll(/data-sheet="\d"/g)];
+    expect(sheets).toHaveLength(5);
+    expect([...html.matchAll(/--c(\d):(#[0-9A-F]{6})/g)].map((m) => m[2])).toEqual(FIRST);
+    const words = [...html.matchAll(/<span[^>]*aria-hidden="true"[^>]*data-word="true"[^>]*>(.*?)<\/span><\/div>/g)];
+    expect(words.map((m) => text(m[1] ?? ""))).toEqual(["Fill", "the", "screen", "with", "color"]);
+    for (const hex of FIRST) {
+      expect(html).toMatch(new RegExp(`<button[^>]*aria-label="Copy ${hex}"[^>]*>.*?${hex}<`));
     }
   });
 
-  it("draws every showcase color in drifting columns that stand still under reduced motion", () => {
-    const visual = html.slice(html.indexOf('<div aria-hidden="true"'));
-    for (const color of SHOWCASE_PALETTES.flat()) {
-      expect(visual).toContain(`background-color:${normalizeHex(color)}`);
-    }
-    const columns = visual.match(/class="[^"]*animate-drift[^"]*"/g) ?? [];
-    expect(columns.length).toBeGreaterThan(0);
-    for (const column of columns) {
-      expect(column).toContain("motion-reduce:animate-none");
+  it("shows on each overlap the color between, as /palette adds it", () => {
+    const overlaps = homeView(0).overlaps.map((overlap) => overlap.hex);
+    expect(overlaps).toHaveLength(4);
+    for (const hex of overlaps) {
+      expect(html).toMatch(new RegExp(`<button[^>]*aria-label="Copy ${hex}, the color between"[^>]*>.*?${hex}<`));
     }
   });
 
-  it("uses no picture or illustration", () => {
+  it("puts the caption, Open the palette and Next palette on the last sheet", () => {
+    const start = html.indexOf('data-sheet-print="5"');
+    const print = html.slice(start, html.indexOf("<section", start));
+    expect(text(print)).toContain(CAPTION);
+    expect(print).toMatch(/<a [^>]*href="\/palette"[^>]*>Open the palette<\/a>/);
+    expect(print).toMatch(/<button[^>]*aria-label="Next palette, showing 1 of 8"[^>]*>Next palette .*?1\/8/);
+    expect(html.match(/href="\/palette"/g)).toHaveLength(1);
+  });
+
+  it("sets the page in Parkinsans and starts with the arrival", () => {
+    expect(html).toMatch(/<div[^>]*class="[^"]*font-parkinsans[^"]*"[^>]*data-arriving="true"/);
+  });
+
+  it("uses no picture", () => {
     expect(html).not.toMatch(/<img|<svg/);
   });
 });
