@@ -24,8 +24,8 @@ const ACTION_CLASS = `flex size-11 cursor-pointer items-center justify-center ro
 export function PaletteView({ colors, onCopy, onInsert, onRemove, onSet, onInvalidHex }: PaletteViewProps) {
   const growable = canInsert(colors);
   const shrinkable = canRemove(colors);
-  // After a change that unmounts the focused control (the last "+", a removed band's buttons, the hex field, or a
-  // band whose color changed), this control at this index takes focus instead.
+  // After a change that unmounts the focused control (the last "+", a removed band's buttons, or the hex field),
+  // this control at this index takes focus instead.
   const focusAt = useRef<{ index: number; control: "copy" | "edit" } | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   // Set once Enter or Escape has closed the field, so the blur of the field going away does nothing more.
@@ -76,8 +76,8 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove, onSet, onInval
     }
   }
 
-  // Leaving the field by Tab, a click or a tap applies a valid code and drops anything else, and focus stays where
-  // the person went.
+  // Leaving the field by Tab, a click or a tap applies a valid code and drops anything else. Focus stays where the
+  // person went: bands are keyed by position, so a new color repaints the band without remounting its controls.
   function onFieldBlur(index: number, current: string, typed: string) {
     if (settled.current) return;
     apply(index, current, typed);
@@ -91,7 +91,7 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove, onSet, onInval
         const hex = normalizeHex(raw);
         return (
           <li
-            key={`${index}-${hex}`}
+            key={index}
             data-band
             className="group/band @container-[size] relative flex min-h-0 min-w-0 flex-1 items-center justify-center p-[5px]"
             style={{ backgroundColor: hex, color: textOn(hex) }}

@@ -1,6 +1,9 @@
+// @vitest-environment jsdom
+import { act, useState } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { SAMPLE_PALETTE } from "@/lib/palette";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { removeAt, SAMPLE_PALETTE, setAt } from "@/lib/palette";
 import { PaletteView } from "./palette-view";
 
 function render(colors: string[]) {
@@ -44,5 +47,124 @@ describe("PaletteView hex code", () => {
     expect(html).toMatch(/<button type="button" aria-label="Edit color 2, #47726A"[^>]*>47726A<\/button>/);
     expect(html.indexOf('"Edit color 1, ')).toBeLessThan(html.indexOf('"Copy color 1, '));
     expect(html.indexOf('"Copy color 1, ')).toBeLessThan(html.indexOf('"Edit color 2, '));
+  });
+});
+
+// React only flushes updates inside act() when it is told it runs in a test.
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+describe("PaletteView hex field", () => {
+  let root: Root | undefined;
+
+  afterEach(() => {
+    act(() => root?.unmount());
+    document.body.replaceChildren();
+  });
+
+  // Keeps the palette in state, as the screen does, so a set color or a removed band renders again.
+  function mount(colors: readonly string[]) {
+    const onSet = vi.fn();
+    const onCopy = vi.fn();
+    const onInvalidHex = vi.fn();
+    function Harness() {
+      const [palette, setPalette] = useState(colors);
+      return (
+        <PaletteView
+          colors={palette}
+          onCopy={onCopy}
+          onInsert={() => {}}
+          onRemove={(index) => setPalette((current) => removeAt(current, index))}
+          onSet={(index, hex) => {
+            onSet(index, hex);
+            setPalette((current) => setAt(current, index, hex));
+          }}
+          onInvalidHex={onInvalidHex}
+        />
+      );
+    }
+    const container = document.createElement("div");
+    document.body.append(container);
+    root = createRoot(container);
+    act(() => root?.render(<Harness />));
+    return { onSet, onCopy, onInvalidHex };
+  }
+
+  const control = (label: string) => document.querySelector<HTMLElement>(`[aria-label^="${label}"]`);
+  const field = () => document.querySelector("input");
+
+  function open(band: number) {
+    act(() => control(`Edit color ${band},`)?.click());
+    const input = field();
+    if (!input) throw new Error("The field did not open");
+    return input;
+  }
+
+  function press(input: HTMLInputElement, key: string, value?: string) {
+    if (value !== undefined) input.value = value;
+    act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
+  }
+
+  it("opens on a click with the six digits selected, taking up to seven characters", () => {
+    mount(SAMPLE_PALETTE);
+    const input = open(2);
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("47726A");
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 6]);
+    expect(input.maxLength).toBe(7);
+  });
+
+  it("sets the band on Enter and gives focus back to its hex code", () => {
+    const { onSet } = mount(SAMPLE_PALETTE);
+    press(open(1), "Enter", "#47726a");
+    expect(onSet).toHaveBeenCalledExactlyOnceWith(0, "#47726A");
+    expect(field()).toBeNull();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Edit color 1, #47726A");
+  });
+
+  it("keeps the color on Escape, through the blur that follows, with focus on the hex code", () => {
+    const { onSet } = mount(SAMPLE_PALETTE);
+    press(open(3), "Escape", "FF0000");
+    expect(field()).toBeNull();
+    expect(onSet).not.toHaveBeenCalled();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Edit color 3, #D9C27E");
+  });
+
+  it("keeps the field open on an invalid Enter and reports it", () => {
+    const { onSet, onInvalidHex } = mount(SAMPLE_PALETTE);
+    const input = open(2);
+    press(input, "Enter", "zz");
+    expect(onInvalidHex).toHaveBeenCalledOnce();
+    expect(onSet).not.toHaveBeenCalled();
+    expect(field()).toBe(input);
+  });
+
+  it("applies a valid code on leaving, and focus stays on the control the person went to", () => {
+    const { onSet, onCopy } = mount(SAMPLE_PALETTE);
+    const input = open(4);
+    input.value = "#47726a";
+    const copy = control("Copy color 4,");
+    act(() => copy?.focus());
+    expect(onSet).toHaveBeenCalledExactlyOnceWith(3, "#47726A");
+    expect(field()).toBeNull();
+    expect(document.activeElement).toBe(copy);
+    expect(copy?.getAttribute("aria-label")).toBe("Copy color 4, #47726A");
+    act(() => copy?.click());
+    expect(onCopy).toHaveBeenCalledWith("#47726A");
+  });
+
+  it("drops an invalid code on leaving", () => {
+    const { onSet } = mount(SAMPLE_PALETTE);
+    const input = open(4);
+    input.value = "zz";
+    act(() => control("Copy color 4,")?.focus());
+    expect(onSet).not.toHaveBeenCalled();
+    expect(field()).toBeNull();
+    expect(control("Edit color 4,")?.textContent).toBe("E98A5B");
+  });
+
+  it("gives focus to the copy button of the band that takes a removed band's place", () => {
+    mount(SAMPLE_PALETTE);
+    act(() => control("Remove color 2,")?.click());
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Copy color 2, #D9C27E");
   });
 });
