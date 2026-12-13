@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>palette-lab: fill the screen with color</title>
+<meta name="description" content="A color palette generator where the colors take the whole screen. Copy a hex code, add a color between two, or remove one. Free, no account.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='4' width='16' height='24' fill='%23FFD23F'/%3E%3Crect x='13' y='4' width='16' height='24' fill='%23E83F6F'/%3E%3Crect x='13' y='4' width='6' height='24' fill='%23F48957'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Parkinsans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>
+  if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('is-arriving');
+  }
+</script>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <header class="bar">
+    <a class="mark" href="/" aria-label="palette-lab, home">
+      <svg class="mark__sign" viewBox="0 0 26 22" width="26" height="22" aria-hidden="true" focusable="false">
+        <rect class="mark__a" x="1" y="2" width="14" height="18" transform="rotate(-6 8 11)"/>
+        <rect class="mark__b" x="10" y="2" width="14" height="18" transform="rotate(5 17 11)"/>
+        <rect class="mark__a mark__veil" x="1" y="2" width="14" height="18" transform="rotate(-6 8 11)"/>
+      </svg>
+      <span>palette-lab</span>
+    </a>
+    <nav aria-label="Site">
+      <a class="bar__link" href="/about">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="sheets" aria-hidden="true">
+      <div class="sh sheet n1" data-n="1"></div>
+      <div class="sh sheet n2" data-n="2"></div>
+      <div class="sh sheet n3" data-n="3"></div>
+      <div class="sh sheet n4" data-n="4"></div>
+      <div class="sh sheet n5" data-n="5"></div>
+      <div class="sh veil n4" data-n="4"></div>
+      <div class="sh veil n3" data-n="3"></div>
+      <div class="sh veil n2" data-n="2"></div>
+      <div class="sh veil n1" data-n="1"></div>
+    </div>
+
+    <h1 class="sr">Fill the screen with color</h1>
+
+    <div class="sh plate n5" data-n="5">
+      <div class="lead level">
+        <p class="lead__text">Each color takes a whole band of the screen, with its hex code. Copy one, add a color between two, or remove one. <span class="lead__free">Free, no account.</span></p>
+        <div class="lead__actions">
+          <a class="btn btn--solid" href="/palette">
+            <span class="btn__label">Open the palette</span>
+            <svg class="btn__arrow" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 9h11M9.5 4.5 14 9l-4.5 4.5"/></svg>
+          </a>
+          <button class="btn btn--line next next--rows" type="button" data-next>
+            <span class="btn__label">Next palette</span>
+            <span class="next__count" data-count>1/8</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <section class="specimen" aria-label="Palette on show">
+      <div class="sh plate n1" data-n="1">
+        <button class="hex level" type="button" data-slot="c1" aria-label="Copy #FFD23F"><span data-hex>#FFD23F</span></button>
+        <span class="word" aria-hidden="true">Fill</span>
+        <button class="btn btn--line next next--cols level" type="button" data-next>
+          <span class="btn__label">Next palette</span>
+          <span class="next__count" data-count>1/8</span>
+        </button>
+      </div>
+      <div class="sh plate n2" data-n="2">
+        <button class="hex level" type="button" data-slot="c2" aria-label="Copy #FF7A1A"><span data-hex>#FF7A1A</span></button>
+        <span class="word" aria-hidden="true">the</span>
+      </div>
+      <div class="sh plate n3" data-n="3">
+        <button class="hex level" type="button" data-slot="c3" aria-label="Copy #E83F6F"><span data-hex>#E83F6F</span></button>
+        <span class="word" aria-hidden="true">screen</span>
+      </div>
+      <div class="sh plate n4" data-n="4">
+        <button class="hex level" type="button" data-slot="c4" aria-label="Copy #7B2CBF"><span data-hex>#7B2CBF</span></button>
+        <span class="word" aria-hidden="true">with</span>
+      </div>
+      <div class="sh plate n5" data-n="5">
+        <button class="hex level" type="button" data-slot="c5" aria-label="Copy #2EC4B6"><span data-hex>#2EC4B6</span></button>
+        <span class="word" aria-hidden="true">color</span>
+      </div>
+
+      <div class="seam m1" data-m="1"><button class="hex hex--mid" type="button" data-slot="m1" aria-label="Copy #FFA62D, the color between"><span data-hex>#FFA62D</span></button></div>
+      <div class="seam m2" data-m="2"><button class="hex hex--mid" type="button" data-slot="m2" aria-label="Copy #F45D45, the color between"><span data-hex>#F45D45</span></button></div>
+      <div class="seam m3" data-m="3"><button class="hex hex--mid" type="button" data-slot="m3" aria-label="Copy #B23697, the color between"><span data-hex>#B23697</span></button></div>
+      <div class="seam m4" data-m="4"><button class="hex hex--mid" type="button" data-slot="m4" aria-label="Copy #5578BB, the color between"><span data-hex>#5578BB</span></button></div>
+    </section>
+
+    <p class="sr" id="say" aria-live="polite"></p>
+  </main>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
