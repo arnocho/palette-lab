@@ -16,7 +16,8 @@ export const HOME_PALETTES: readonly (readonly string[])[] = [
 // Large text, the headline words, needs 3:1 against what is behind it.
 const LARGE_TEXT = 3;
 
-function textOn(background: string): HomeText {
+/** The home's print color on a background: ink #08060C or white. Used by / and /palette. */
+export function textOn(background: string): HomeText {
   return readableTextColor(background, HOME_INK, HOME_WHITE);
 }
 

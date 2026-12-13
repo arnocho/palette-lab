@@ -1,8 +1,13 @@
 import { prerender } from "react-dom/static";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { normalizeHex } from "@/lib/color";
 import { SAMPLE_PALETTE } from "@/lib/palette";
 import PalettePage from "./page";
+
+// next/font only runs inside the Next compiler.
+vi.mock("next/font/google", () => ({
+  Parkinsans: () => ({ className: "font-parkinsans", style: { fontFamily: "Parkinsans" } }),
+}));
 
 async function renderPage(searchParams: Record<string, string>): Promise<string> {
   const { prelude } = await prerender(
@@ -20,7 +25,7 @@ describe("Palette page", () => {
     for (const hex of SAMPLE_HEXES) {
       expect(html).toContain(hex);
     }
-    expect(html).toMatch(/<footer[\s\S]*href="\/about"/);
+    expect(html).toMatch(/<header[\s\S]*href="\/about"/);
   });
 
   it("shows the colors the address carries, in band order", async () => {

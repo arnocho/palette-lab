@@ -1,21 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { BAR_LINK_CLASS, BAR_LINK_LABEL_CLASS } from "@/components/bar-link";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { PaletteView } from "@/components/palette-view";
+import { parkinsans } from "@/components/parkinsans";
 import { insertMidpoint, isSamplePalette, paletteAddress, paletteQuery, removeAt } from "@/lib/palette";
+import { HOME_INK, HOME_WHITE } from "@/lib/sheets";
 import { SOURCE_URL } from "@/lib/site";
+import styles from "./palette.module.css";
 
 const COPIED_MESSAGE_MS = 1500;
+
+const COLORS: CSSProperties & Record<`--${string}`, string> = { "--ink": HOME_INK, "--paper": HOME_WHITE };
 
 type PaletteScreenProps = {
   colors: readonly string[];
 };
 
 /**
- * The whole screen: the palette and the bottom bar, which links to the source and the about page and reports what
- * was copied. The address always holds the palette on screen in its one form, so a bookmark or a reload gives it back.
+ * The whole screen: the top strip, which links to the source and the about page and reports what was copied, and
+ * the palette. The address always holds the palette on screen in its one form, so a bookmark or a reload gives it back.
  */
 export function PaletteScreen({ colors }: PaletteScreenProps) {
   const [palette, setPalette] = useState<readonly string[]>(colors);
@@ -51,30 +55,27 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
   }
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className={`flex h-dvh flex-col ${styles.screen} ${parkinsans.className}`} style={COLORS}>
+      <header className={styles.strip}>
+        <div className={styles.links}>
+          <span className={styles.name}>palette-lab</span>
+          <a href={SOURCE_URL} className={styles.stripLink}>
+            Source code
+          </a>
+          <Link href={`/about${paletteQuery(palette)}`} className={styles.stripLink}>
+            About
+          </Link>
+        </div>
+        <span className={styles.status}>
+          {/* Mounted from the first render so screen readers announce the change. */}
+          <span role="status">{copied ? `Copied ${copied}` : ""}</span>
+          {copied || !isSamplePalette(palette) ? null : "Sample palette"}
+        </span>
+      </header>
       <main className="flex min-h-0 flex-1 flex-col">
         <h1 className="sr-only">palette-lab</h1>
         <PaletteView colors={palette} onCopy={copy} onInsert={insert} onRemove={remove} />
       </main>
-      <footer className="flex h-12 shrink-0 items-center justify-between bg-bar px-4 text-sm text-paper">
-        {/* The narrow phone gap keeps "Copied #XXXXXX" clear of the two links at 360 px. */}
-        <div className="flex items-center gap-1 sm:gap-4">
-          <span className="font-medium">palette-lab</span>
-          <a href={SOURCE_URL} className={BAR_LINK_CLASS}>
-            <span className={BAR_LINK_LABEL_CLASS}>Source code</span>
-          </a>
-          <Link href={`/about${paletteQuery(palette)}`} className={BAR_LINK_CLASS}>
-            <span className={BAR_LINK_LABEL_CLASS}>About</span>
-          </Link>
-        </div>
-        <span className="text-paper-muted">
-          {/* Mounted from the first render so screen readers announce the change. */}
-          <span role="status" className="text-paper">
-            {copied ? `Copied ${copied}` : ""}
-          </span>
-          {copied || !isSamplePalette(palette) ? null : "Sample palette"}
-        </span>
-      </footer>
     </div>
   );
 }
