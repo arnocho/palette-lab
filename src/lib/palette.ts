@@ -71,10 +71,20 @@ export function removeAt(colors: readonly string[], index: number): string[] {
   if (!canRemove(colors)) {
     throw new Error(`A palette holds at least ${MIN_BANDS} colors`);
   }
+  checkBand(colors, index);
+  return colors.filter((_, i) => i !== index);
+}
+
+/** A new palette with band `index` set to `hex`, a color as parseHex gives it. */
+export function setAt(colors: readonly string[], index: number, hex: string): string[] {
+  checkBand(colors, index);
+  return colors.map((color, i) => (i === index ? hex : color));
+}
+
+function checkBand(colors: readonly string[], index: number) {
   if (!Number.isInteger(index) || index < 0 || index > colors.length - 1) {
     throw new Error(`No band at index ${index}`);
   }
-  return colors.filter((_, i) => i !== index);
 }
 
 /** A new palette with the midpoint of bands `index` and `index + 1` inserted between them. */

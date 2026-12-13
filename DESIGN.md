@@ -69,14 +69,17 @@ the palette on show at its address (`paletteAddress`). Built in `src/components/
 styled in `palette.module.css`.
 
 - The strip on top: on the left the name (Parkinsans 700, 19 px), Source code and About; on the right the status:
-  "Sample palette", or "Copied #XXXXXX" for 1.5 s. Below 640 px the name is 16 px and the labels 14 px. Below 460 px
-  the status takes a second line under the links; the strip then grows to fit. Its focus ring is 3 px ink with a
-  2 px offset.
+  "Sample palette", or "Copied #XXXXXX" or "Not a hex code" for 1.5 s, the newer replacing the older. Below 640 px
+  the name is 16 px and the labels 14 px. Below 460 px the status takes a second line under the links; the strip
+  then grows to fit. Its focus ring is 3 px ink with a 2 px offset.
 - Phones: bands stack top to bottom, hex codes horizontal. From 768 px: bands sit side by side, hex codes rotated to
   read bottom to top.
 - Band text prints in ink or white (`textOn` in `src/lib/sheets.ts`), at least about 4.49:1 on any color, but only
   large text sits on a band (24 px, or 18.66 px bold). Hex codes are 700, set as large as their band allows and never
   under 24 px. Smaller text goes on the strip or on a solid chip.
+- A band's hex code is a button, "Edit color N, #XXXXXX", that answers on at least 44 by 44 px. It opens a field in
+  the code's place, face, size and orientation, with no background or border, holding the six digits selected.
+  Enter sets a valid code and Escape keeps the color; both give focus back to the code.
 - On a band the focus ring takes the band's text color, 3 px with a 2 px offset; on a seam control, which spans two
   bands, it is ink on a 2 px white rim.
 - Between two bands a round white "+" button with an ink glyph inserts their midpoint, up to 10 bands. It shows on

@@ -4,13 +4,19 @@ export const PAPER = "#F4F6F8";
 
 const HEX = /^#?([0-9a-f]{6})$/i;
 
-/** Returns the color as "#RRGGBB" in upper case, or throws on anything else. */
-export function normalizeHex(input: string): string {
+/** The color as "#RRGGBB" in upper case, from six hex digits with or without "#" and spaces around; null for anything else. */
+export function parseHex(input: string): string | null {
   const digits = HEX.exec(input.trim())?.[1];
-  if (!digits) {
+  return digits ? `#${digits.toUpperCase()}` : null;
+}
+
+/** Returns the color as parseHex reads it, or throws on anything else. */
+export function normalizeHex(input: string): string {
+  const hex = parseHex(input);
+  if (!hex) {
     throw new Error(`Not a 6-digit hex color: "${input}"`);
   }
-  return `#${digits.toUpperCase()}`;
+  return hex;
 }
 
 /** The 8-bit sRGB channels of a color: red, green, blue. Throws as normalizeHex does. */

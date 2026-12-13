@@ -18,7 +18,7 @@ A person writes the issues; coding agents build them into pull requests; the per
   </tr>
 </table>
 
-Hover or focus a band to show two buttons under its hex code (beside it on short phone bands): copy (the strip confirms it) and remove (hidden at two bands). Touch screens always show them.
+Hover or focus a band to show two buttons under its hex code (beside it on short phone bands): copy (the strip confirms it) and remove (hidden at two bands). Touch screens always show them. Click a band's hex code, or press Enter on it, to type a new one; Escape keeps the old color.
 
 `/palette?colors=FF0000-00FF00-0000FF` opens that palette (2 to 10 colors, six hex digits each); any other value opens the sample palette. The address follows every edit, so a bookmark or a reload gives back the palette on screen.
 
