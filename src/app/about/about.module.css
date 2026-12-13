@@ -1,0 +1,188 @@
+/* /about in the look of the home page: white ground, Parkinsans, ink or white text, and the sample palette as
+   five overlapping sheets that stay still. --ink and --paper come from the page root (src/lib/sheets.ts). */
+
+.page {
+  --edge: clamp(20px, 2.2vw, 32px);
+
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.page ::selection { background: var(--ink); color: var(--paper); }
+
+/* ---------- text ---------- */
+
+.intro,
+.more { padding-inline: var(--edge); }
+
+.intro { padding-top: 64px; padding-bottom: 48px; }
+.more { padding-top: 48px; padding-bottom: 64px; }
+
+.headline {
+  margin: 0;
+  font-size: clamp(2.5rem, 6.5vw, 6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 42rem;
+  margin: 24px 0 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.subhead {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.list {
+  max-width: 42rem;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.125rem;
+}
+.list > li + li { margin-top: 12px; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  margin-top: 40px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 240ms linear;
+}
+@media (hover: hover) {
+  .pill:hover { background: color-mix(in srgb, var(--ink) 82%, var(--paper)); }
+}
+
+.foot {
+  max-width: 42rem;
+  margin: 48px 0 0;
+}
+
+.textLink {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: color-mix(in srgb, var(--ink) 28%, transparent);
+  transition: text-decoration-color 160ms linear;
+}
+.textLink:hover { text-decoration-color: var(--ink); }
+
+/* the global ring is yellow, which does not reach 3:1 on white */
+.page :focus { outline: none; }
+.page :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- the sheets: five leaning columns, wide and landscape ---------- */
+
+.sheets {
+  --ov: clamp(24px, 3vw, 48px);
+  --p: calc((100% - var(--ov)) / 5);
+
+  position: relative;
+  height: min(28rem, 60svh);
+  overflow: clip;
+}
+
+.n1 { --k: 0; --r: -2deg; --lx: 3vw; }
+.n2 { --k: 1; --r: 1.5deg; }
+.n3 { --k: 2; --r: -1.1deg; }
+.n4 { --k: 3; --r: 2.1deg; }
+.n5 { --k: 4; --r: -0.7deg; --rx: 3vw; }
+
+/* one box per sheet, shared by its color and its veil; the outer two run past the edge so no white corner shows */
+.box {
+  position: absolute;
+  left: calc(var(--k) * var(--p) - var(--lx, 0px));
+  width: calc(var(--p) + var(--ov) + var(--lx, 0px) + var(--rx, 0px));
+  top: -10%;
+  height: 120%;
+  rotate: var(--r);
+}
+
+/* half of one color over the other is their midpoint */
+.veil { opacity: 0.5; }
+
+/* the print stays level: each code sits in the part of its sheet that no neighbour covers */
+.print {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.print > li {
+  position: absolute;
+  left: calc(var(--k) * var(--p));
+  width: calc(var(--p) + var(--ov));
+  top: 0;
+  bottom: 0;
+  padding: 20px 0 0 calc(var(--ov) + 16px);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- below 1000 px or in portrait: five rows ---------- */
+
+@media (max-width: 999px), (max-aspect-ratio: 1/1) {
+  .intro { padding-top: 40px; }
+
+  .pill { min-height: 52px; padding: 0 18px; font-size: 1rem; }
+
+  .sheets {
+    --pitch: 64px;
+    --ov: 16px;
+    height: calc(5 * var(--pitch) + var(--ov));
+  }
+
+  .n1, .n3, .n5 { --r: -0.4deg; }
+  .n2, .n4 { --r: 0.4deg; }
+
+  .box {
+    left: -8%;
+    width: 116%;
+    top: calc(var(--k) * var(--pitch));
+    height: calc(var(--pitch) + var(--ov));
+  }
+
+  .print > li {
+    left: 0;
+    width: 100%;
+    top: calc(var(--k) * var(--pitch) + var(--ov));
+    bottom: auto;
+    height: calc(var(--pitch) - var(--ov));
+    display: flex;
+    align-items: center;
+    padding: 0 var(--edge);
+    font-size: 0.875rem;
+  }
+}

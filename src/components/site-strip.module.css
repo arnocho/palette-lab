@@ -1,0 +1,39 @@
+/* The strip of the look, on / and /about. It reads --ink, --paper and --head from the page;
+   --spare is the extra right margin the home page keeps on phone-wide columns. With no size container
+   around it, cqw falls back to the small viewport. */
+
+.strip {
+  height: var(--head);
+  padding: 0 calc(clamp(20px, 2.2cqw, 32px) + var(--spare, 0px)) 0 clamp(20px, 2.2cqw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--paper);
+}
+
+.name {
+  font-weight: 700;
+  font-size: 1.1875rem;
+  letter-spacing: -0.01em;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: color-mix(in srgb, var(--ink) 28%, transparent);
+  transition: text-decoration-color 160ms linear;
+}
+.link:hover { text-decoration-color: var(--ink); }
+
+.link:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
