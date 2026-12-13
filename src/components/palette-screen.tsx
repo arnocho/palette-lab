@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BAR_LINK_CLASS, BAR_LINK_LABEL_CLASS } from "@/components/bar-link";
 import { PaletteView } from "@/components/palette-view";
-import { insertMidpoint, isSamplePalette, paletteAddress, removeAt } from "@/lib/palette";
+import { insertMidpoint, isSamplePalette, paletteAddress, paletteQuery, removeAt } from "@/lib/palette";
 import { SOURCE_URL } from "@/lib/site";
 
 const COPIED_MESSAGE_MS = 1500;
@@ -15,7 +15,7 @@ type PaletteScreenProps = {
 
 /**
  * The whole screen: the palette and the bottom bar, which links to the source and the about page and reports what
- * was copied. On load it puts the address in its one form for `colors`, without adding a history entry.
+ * was copied. The address always holds the palette on screen in its one form, so a bookmark or a reload gives it back.
  */
 export function PaletteScreen({ colors }: PaletteScreenProps) {
   const [palette, setPalette] = useState<readonly string[]>(colors);
@@ -24,10 +24,11 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // The address follows the palette it opened with, not later edits. Next keeps its router in step with replaceState.
+  // Each edit replaces the history entry rather than adding one, so Back leaves the screen. Next keeps its router in
+  // step with replaceState.
   useEffect(() => {
-    window.history.replaceState(null, "", paletteAddress(colors) + window.location.hash);
-  }, [colors]);
+    window.history.replaceState(null, "", paletteAddress(palette) + window.location.hash);
+  }, [palette]);
 
   function insert(index: number) {
     setPalette((current) => insertMidpoint(current, index));
@@ -62,7 +63,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
           <a href={SOURCE_URL} className={BAR_LINK_CLASS}>
             <span className={BAR_LINK_LABEL_CLASS}>Source code</span>
           </a>
-          <Link href="/about" className={BAR_LINK_CLASS}>
+          <Link href={`/about${paletteQuery(palette)}`} className={BAR_LINK_CLASS}>
             <span className={BAR_LINK_LABEL_CLASS}>About</span>
           </Link>
         </div>
