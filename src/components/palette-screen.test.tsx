@@ -184,6 +184,7 @@ function press(target: unknown, init: Partial<KeyboardEvent> = {}): boolean {
     ctrlKey: false,
     metaKey: false,
     altKey: false,
+    shiftKey: false,
     target,
     preventDefault: () => {
       prevented = true;
@@ -193,20 +194,25 @@ function press(target: unknown, init: Partial<KeyboardEvent> = {}): boolean {
   return prevented;
 }
 
-type ButtonProps = { children?: ReactNode; onClick?: () => void };
+type ButtonProps = { children?: ReactNode; onClick?: () => void; "aria-disabled"?: boolean };
 
-/** The screen's Generate button, from a render of the screen's own element tree with the mocked hooks above. */
-function generateButton(colors: readonly string[]): ButtonProps {
+/** The strip's button with this label, from a render of the screen's own element tree with the mocked hooks above. */
+function actionButton(colors: readonly string[], label: string): ButtonProps {
   state.next = 0;
   const find = (node: ReactNode): ButtonProps | undefined => {
     if (Array.isArray(node)) return node.map(find).find(Boolean);
     if (!isValidElement(node)) return undefined;
     const props = (node as ReactElement<ButtonProps>).props;
-    return node.type === "button" && props.children === "Generate" ? props : find(props.children);
+    return node.type === "button" && props.children === label ? props : find(props.children);
   };
   const button = find(PaletteScreen({ colors }));
-  if (!button) throw new Error("No Generate button");
+  if (!button) throw new Error(`No ${label} button`);
   return button;
+}
+
+/** The screen's Generate button. */
+function generateButton(colors: readonly string[]): ButtonProps {
+  return actionButton(colors, "Generate");
 }
 
 function colorsIn(address: string | undefined): string[] {
@@ -380,5 +386,147 @@ describe("PaletteScreen status", () => {
     expect(renderFooter(SAMPLE_PALETTE)).toContain("Not a hex code");
     vi.advanceTimersByTime(500);
     expect(renderFooter(SAMPLE_PALETTE)).not.toContain("Not a hex code");
+  });
+});
+
+describe("PaletteScreen undo and redo", () => {
+  const opened = ["#FF0000", "#00FF00", "#0000FF"];
+
+  /** What Undo must give back: the address, which holds the colors in order, and the locks. */
+  function shown(entries: string[]) {
+    renderFooter(opened);
+    return { address: entries[0], locked: view.locked };
+  }
+  const undoButton = () => actionButton(opened, "Undo");
+  const redoButton = () => actionButton(opened, "Redo");
+
+  it.each([
+    ["a generation", () => generateButton(opened).onClick?.()],
+    ["an edited color", () => view.onSet(0, "#123456")],
+    ["an added band", () => view.onInsert(0)],
+    ["a removed band", () => view.onRemove(1)],
+    ["a lock", () => view.onToggleLock(0)],
+    ["an unlock", () => view.onToggleLock(1)],
+  ])("puts the palette back after %s, and Redo applies it again", (_, change) => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    view.onToggleLock(1);
+    const before = shown(entries);
+    change();
+    const after = shown(entries);
+    expect(after).not.toEqual(before);
+    undoButton().onClick?.();
+    expect(shown(entries)).toEqual(before);
+    redoButton().onClick?.();
+    expect(shown(entries)).toEqual(after);
+    expect(entries).toHaveLength(1);
+  });
+
+  it("empties what could be redone on a new change after an undo", () => {
+    renderFooter(opened);
+    view.onSet(0, "#123456");
+    undoButton().onClick?.();
+    expect(redoButton()["aria-disabled"]).toBe(false);
+    renderFooter(opened);
+    view.onSet(1, "#654321");
+    expect(redoButton()["aria-disabled"]).toBe(true);
+  });
+
+  it.each([
+    ["the color already there", "#FF0000"],
+    ["the same color in another case", "#ff0000"],
+  ])("adds no step for %s", (_, hex) => {
+    renderFooter(opened);
+    view.onSet(0, hex);
+    expect(undoButton()["aria-disabled"]).toBe(true);
+  });
+
+  it("adds no step for Generate with every band locked", () => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    for (const index of [0, 1, 2]) view.onToggleLock(index);
+    generateButton(opened).onClick?.();
+    // Three undos take back the three locks; a step for the Generate would leave a fourth.
+    for (let i = 0; i < 3; i++) undoButton().onClick?.();
+    renderFooter(opened);
+    expect(view.locked).toEqual([false, false, false]);
+    expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
+    expect(undoButton()["aria-disabled"]).toBe(true);
+  });
+
+  it("takes back at least fifty changes", () => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    for (let i = 1; i <= 55; i++) {
+      view.onSet(0, `#0000${i.toString(16).padStart(2, "0").toUpperCase()}`);
+      renderFooter(opened);
+    }
+    for (let i = 0; i < 50; i++) undoButton().onClick?.();
+    renderFooter(opened);
+    expect(colorsIn(entries[0])[0]).toBe("000005");
+    expect(undoButton()["aria-disabled"]).toBe(true);
+  });
+
+  it("shows Undo and Redo after Generate, unavailable and inert with nothing to step", () => {
+    const entries = openAt("/palette?opened");
+    const strip = renderFooter(opened);
+    const generate = strip.indexOf(">Generate</button>");
+    const undo = strip.search(/<button type="button" aria-disabled="true"[^>]*>Undo<\/button>/);
+    const redo = strip.search(/<button type="button" aria-disabled="true"[^>]*>Redo<\/button>/);
+    expect(undo).toBeGreaterThan(generate);
+    expect(redo).toBeGreaterThan(undo);
+    undoButton().onClick?.();
+    redoButton().onClick?.();
+    const after = renderFooter(opened);
+    expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
+    expect(after).not.toContain("Undone");
+    expect(after).not.toContain("Redone");
+  });
+
+  it.each([
+    ["Cmd", { metaKey: true }],
+    ["Ctrl", { ctrlKey: true }],
+  ])("undoes on %s+Z and redoes on Shift+%s+Z", (_, modifier) => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    view.onSet(0, "#123456");
+    renderFooter(opened);
+    expect(press(page.body, { key: "z", ...modifier })).toBe(true);
+    renderFooter(opened);
+    expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
+    expect(press({ tag: "button", closest: () => null }, { key: "Z", shiftKey: true, ...modifier })).toBe(true);
+    renderFooter(opened);
+    expect(entries).toEqual(["/palette?colors=123456-00FF00-0000FF"]);
+  });
+
+  it.each([
+    ["in a text field", { tag: "input", closest: () => ({ tag: "input" }) }, { metaKey: true }],
+    ["with Alt", page.body, { ctrlKey: true, altKey: true }],
+    ["without Cmd or Ctrl", page.body, {}],
+  ])("leaves Z alone %s", (_, target, init) => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    view.onSet(0, "#123456");
+    renderFooter(opened);
+    expect(press(target, { key: "z", ...init })).toBe(false);
+    renderFooter(opened);
+    expect(entries).toEqual(["/palette?colors=123456-00FF00-0000FF"]);
+  });
+
+  it.each([
+    ["Undone", () => undoButton().onClick?.()],
+    ["Redone", () => redoButton().onClick?.()],
+  ])("says %s for 1.5 seconds", (message, step) => {
+    vi.useFakeTimers();
+    renderFooter(opened);
+    view.onSet(0, "#123456");
+    if (message === "Redone") undoButton().onClick?.();
+    vi.advanceTimersByTime(1500);
+    step();
+    expect(renderFooter(opened)).toContain(message);
+    vi.advanceTimersByTime(1499);
+    expect(renderFooter(opened)).toContain(message);
+    vi.advanceTimersByTime(1);
+    expect(renderFooter(opened)).not.toContain(message);
   });
 });

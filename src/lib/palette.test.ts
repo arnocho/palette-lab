@@ -12,6 +12,7 @@ import {
   paletteQuery,
   removeAt,
   SAMPLE_PALETTE,
+  samePaletteState,
   setAt,
   SHOWCASE_PALETTES,
 } from "./palette";
@@ -169,5 +170,23 @@ describe("paletteAddress", () => {
 
   it("spells out any other palette in upper case", () => {
     expect(paletteAddress(["#ff0000", "#00ff00"])).toBe("/palette?colors=FF0000-00FF00");
+  });
+});
+
+describe("samePaletteState", () => {
+  const state = { colors: ["#FF0000", "#00FF00"], locked: [false, true] };
+
+  it("is true for the same colors, in any letter case, and the same locks", () => {
+    expect(samePaletteState(state, { colors: ["#FF0000", "#00FF00"], locked: [false, true] })).toBe(true);
+    expect(samePaletteState(state, { colors: ["#ff0000", "#00ff00"], locked: [false, true] })).toBe(true);
+  });
+
+  it.each([
+    ["a color", { colors: ["#FF0000", "#0000FF"], locked: [false, true] }],
+    ["the order", { colors: ["#00FF00", "#FF0000"], locked: [false, true] }],
+    ["a lock", { colors: ["#FF0000", "#00FF00"], locked: [false, false] }],
+    ["the length", { colors: ["#FF0000", "#00FF00", "#0000FF"], locked: [false, true, false] }],
+  ])("is false when %s differs", (_, other) => {
+    expect(samePaletteState(state, other)).toBe(false);
   });
 });

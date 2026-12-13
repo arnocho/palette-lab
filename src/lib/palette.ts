@@ -100,3 +100,16 @@ export function insertMidpoint(colors: readonly string[], index: number): string
   next.splice(index + 1, 0, midpointColor(left, right));
   return next;
 }
+
+/** A palette on screen with which of its bands are locked, by position. */
+export type PaletteState = { colors: readonly string[]; locked: readonly boolean[] };
+
+/** Whether two palette states show the same thing: the same colors in any letter case, in order, with the same locks. */
+export function samePaletteState(a: PaletteState, b: PaletteState): boolean {
+  return (
+    a.colors.length === b.colors.length &&
+    a.locked.length === b.locked.length &&
+    a.colors.every((c, i) => normalizeHex(c) === normalizeHex(b.colors[i] ?? "")) &&
+    a.locked.every((l, i) => l === b.locked[i])
+  );
+}

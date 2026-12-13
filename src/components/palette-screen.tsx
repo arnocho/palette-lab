@@ -5,7 +5,17 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { PaletteView } from "@/components/palette-view";
 import { parkinsans } from "@/components/parkinsans";
 import { generateNewPalette } from "@/lib/harmony";
-import { insertMidpoint, isSamplePalette, paletteAddress, paletteQuery, removeAt, setAt } from "@/lib/palette";
+import { canRedo, canUndo, commit, redo, startHistory, undo } from "@/lib/history";
+import {
+  insertMidpoint,
+  isSamplePalette,
+  type PaletteState,
+  paletteAddress,
+  paletteQuery,
+  removeAt,
+  samePaletteState,
+  setAt,
+} from "@/lib/palette";
 import { HOME_INK, HOME_WHITE } from "@/lib/sheets";
 import { SOURCE_URL } from "@/lib/site";
 import styles from "./palette.module.css";
@@ -13,6 +23,16 @@ import styles from "./palette.module.css";
 const STATUS_MESSAGE_MS = 1500;
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
+
+// Whether a key pressed on this target belongs to a field, which keeps its own undo.
+function isTextEntry(target: EventTarget | null): boolean {
+  // Duck-typed rather than `instanceof Element`, so the screen's tests can run without a DOM.
+  const element = target as Element | null;
+  return (
+    typeof element?.closest === "function" &&
+    element.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])') !== null
+  );
+}
 
 const COLORS: CSSProperties & Record<`--${string}`, string> = { "--ink": HOME_INK, "--paper": HOME_WHITE };
 
@@ -23,13 +43,15 @@ type PaletteScreenProps = {
 /**
  * The whole screen: the top strip, which links to the source and the about page, reports what just happened and
  * holds the actions, and the palette. The address always holds the palette on screen in its one form, so a bookmark
- * or a reload gives it back. Which bands are locked is kept beside the palette, not in the address.
+ * or a reload gives it back. Which bands are locked is kept beside the palette, not in the address. Each change to
+ * the palette or its locks is a step that Undo takes back, until a reload.
  */
 export function PaletteScreen({ colors }: PaletteScreenProps) {
-  const [palette, setPalette] = useState<readonly string[]>(colors);
+  // The palette and which bands Generate keeps, by position, as one value, so Undo puts both back together. The locks
+  // are not in the address: a reload unlocks them all.
+  const [history, setHistory] = useState(startHistory<PaletteState>({ colors, locked: colors.map(() => false) }));
+  const { colors: palette, locked } = history.present;
   const [status, setStatus] = useState<string | null>(null);
-  // Which bands Generate keeps, by position as the palette is. Not in the address: a reload unlocks them all.
-  const [locked, setLocked] = useState<readonly boolean[]>(colors.map(() => false));
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -40,10 +62,19 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
     window.history.replaceState(null, "", paletteAddress(palette) + window.location.hash);
   }, [palette]);
 
-  // No dependency list: it subscribes again on each render, so Space always generates from the palette on screen.
-  // Space acts only when the page itself has focus; on a button, a link or a field it keeps its own effect.
+  // No dependency list: it subscribes again on each render, so the keys always act on the palette on screen.
+  // Cmd+Z or Ctrl+Z undoes and adding Shift redoes, anywhere but in a text field. Both modifiers work everywhere, so
+  // no platform is sniffed. Space generates only when the page itself has focus; on a button, a link or a field it
+  // keeps its own effect.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "z") {
+        if (isTextEntry(event.target)) return;
+        event.preventDefault();
+        if (event.shiftKey) stepForward();
+        else stepBack();
+        return;
+      }
       if (event.key !== " " || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target !== document.body && event.target !== document.documentElement) return;
       event.preventDefault(); // the browser would scroll the page
@@ -53,32 +84,57 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // A step, unless the change leaves the palette and its locks as they were.
+  function change(next: (current: PaletteState) => PaletteState) {
+    setHistory((h) => commit(h, next(h.present), samePaletteState));
+  }
+
   function generate() {
+    // Drawn here, not in the updater: React may call an updater twice, and it must give the same result.
     const next = generateNewPalette(palette, randomSeed, locked);
     if (!next) {
       say("All colors are locked");
       return;
     }
-    setPalette(next);
+    change((current) => ({ ...current, colors: next }));
     say("New palette");
   }
 
   function insert(index: number) {
-    setPalette((current) => insertMidpoint(current, index));
-    setLocked((current) => [...current.slice(0, index + 1), false, ...current.slice(index + 1)]);
+    change((current) => ({
+      colors: insertMidpoint(current.colors, index),
+      locked: [...current.locked.slice(0, index + 1), false, ...current.locked.slice(index + 1)],
+    }));
   }
 
   function remove(index: number) {
-    setPalette((current) => removeAt(current, index));
-    setLocked((current) => current.filter((_, i) => i !== index));
+    change((current) => ({
+      colors: removeAt(current.colors, index),
+      locked: current.locked.filter((_, i) => i !== index),
+    }));
   }
 
   function set(index: number, hex: string) {
-    setPalette((current) => setAt(current, index, hex));
+    change((current) => ({ ...current, colors: setAt(current.colors, index, hex) }));
   }
 
   function toggleLock(index: number) {
-    setLocked((current) => current.map((isLocked, i) => (i === index ? !isLocked : isLocked)));
+    change((current) => ({
+      ...current,
+      locked: current.locked.map((isLocked, i) => (i === index ? !isLocked : isLocked)),
+    }));
+  }
+
+  function stepBack() {
+    if (!canUndo(history)) return;
+    setHistory(undo);
+    say("Undone");
+  }
+
+  function stepForward() {
+    if (!canRedo(history)) return;
+    setHistory(redo);
+    say("Redone");
   }
 
   // One message at a time: a new one replaces the last and gets the whole time on screen.
@@ -118,6 +174,13 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
         <div className={styles.actions}>
           <button type="button" onClick={generate} className={styles.primary}>
             Generate
+          </button>
+          {/* aria-disabled, not disabled: focus stays on the button after the last step, and Tab still reaches it. */}
+          <button type="button" aria-disabled={!canUndo(history)} onClick={stepBack} className={styles.textAction}>
+            Undo
+          </button>
+          <button type="button" aria-disabled={!canRedo(history)} onClick={stepForward} className={styles.textAction}>
+            Redo
           </button>
         </div>
       </header>
