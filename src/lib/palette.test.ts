@@ -9,6 +9,7 @@ import {
   MIN_BANDS,
   paletteAddress,
   paletteFromSearchParams,
+  paletteQuery,
   removeAt,
   SAMPLE_PALETTE,
   SHOWCASE_PALETTES,
@@ -130,6 +131,17 @@ describe("isSamplePalette", () => {
   it("is false once a band is removed or moved", () => {
     expect(isSamplePalette(SAMPLE_PALETTE.slice(1))).toBe(false);
     expect(isSamplePalette([...SAMPLE_PALETTE].reverse())).toBe(false);
+  });
+});
+
+describe("paletteQuery", () => {
+  it("is empty for the sample palette", () => {
+    expect(paletteQuery(SAMPLE_PALETTE)).toBe("");
+    expect(paletteQuery(SAMPLE_PALETTE.map((c) => c.toLowerCase()))).toBe("");
+  });
+
+  it("spells out any other palette in upper case", () => {
+    expect(paletteQuery(["#ff0000", "#00ff00"])).toBe("?colors=FF0000-00FF00");
   });
 });
 

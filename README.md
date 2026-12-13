@@ -20,11 +20,11 @@ A person writes the issues; coding agents build them into pull requests; the per
 
 Hover or focus a band to show two buttons under its hex code (beside it on short phone bands): copy (the bar confirms it) and remove (hidden at two bands). Touch screens always show them.
 
-`/palette?colors=FF0000-00FF00-0000FF` opens that palette (2 to 10 colors, six hex digits each); any other value opens the sample palette.
+`/palette?colors=FF0000-00FF00-0000FF` opens that palette (2 to 10 colors, six hex digits each); any other value opens the sample palette. The address follows every edit, so a bookmark or a reload gives back the palette on screen.
 
 `/` is the home page: five overlapping sheets of a showcase palette. Click a hex code to copy it, Next palette shows another, and Open the palette opens the palette on show at its address.
 
-The About link in the bar opens `/about`, a page that presents palette-lab and links back to the palette.
+The About link in the bar opens `/about`, a page that presents palette-lab and links back to the palette, carrying its colors there and back.
 
 ## Run it
 

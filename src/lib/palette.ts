@@ -24,13 +24,18 @@ export function paletteFromSearchParams(params: Record<string, string | string[]
   return parts.map(normalizeHex);
 }
 
-/** The one address of a palette: `/palette` for the sample, `/palette?colors=...` in upper case otherwise. */
-export function paletteAddress(colors: readonly string[]): string {
+/** The query that carries a palette in an address: empty for the sample, `?colors=...` in upper case otherwise. */
+export function paletteQuery(colors: readonly string[]): string {
   if (isSamplePalette(colors)) {
-    return "/palette";
+    return "";
   }
   const value = colors.map((c) => normalizeHex(c).slice(1)).join(ADDRESS_SEPARATOR);
-  return `/palette?${ADDRESS_PARAM}=${value}`;
+  return `?${ADDRESS_PARAM}=${value}`;
+}
+
+/** The one address of a palette: `/palette` for the sample, `/palette?colors=...` in upper case otherwise. */
+export function paletteAddress(colors: readonly string[]): string {
+  return `/palette${paletteQuery(colors)}`;
 }
 
 /** The product's eight showcase palettes, the sample palette first. Five colors each, from warm to cool, muted to bright. */

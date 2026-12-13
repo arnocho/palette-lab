@@ -38,6 +38,9 @@ No other color in the interface. The palette colors are the only color on screen
 - Under a band's hex code (beside it on phone bands under 6.5rem high), round `paper` copy and remove buttons, 44 px, fade in and rise over 150 ms on hover or focus, and are always
   shown on touch screens. Remove is hidden at 2 bands.
 - Controls are at least 44 by 44 px.
+- The address always holds the palette on screen, in its one form: `/palette` for the sample, `/palette?colors=...`
+  otherwise. An edit replaces the history entry and never adds one. The bar's About link carries the colors, and
+  About's Open the palette brings them back.
 
 ## Text pages
 
