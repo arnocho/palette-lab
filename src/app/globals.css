@@ -12,6 +12,16 @@
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
 }
 
+/* The height of the strip of the look (site-strip.tsx), which the home page's sheet geometry also reads. */
+:root {
+  --head: 60px;
+}
+@media (max-width: 999px), (max-aspect-ratio: 1/1) {
+  :root {
+    --head: 56px;
+  }
+}
+
 html,
 body {
   margin: 0;

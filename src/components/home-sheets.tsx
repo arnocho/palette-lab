@@ -1,15 +1,12 @@
 "use client";
 
-import { Parkinsans } from "next/font/google";
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { parkinsans } from "@/components/parkinsans";
+import { SiteStrip } from "@/components/site-strip";
 import { useOverlapReach } from "@/components/use-overlap-reach";
 import { HOME_INK, HOME_PALETTES, HOME_WHITE, homeView, type HomeView } from "@/lib/sheets";
 import styles from "./home-sheets.module.css";
-
-// The home page's one typeface, loaded with the page that uses it rather than in the root layout every route shares.
-// Next has no metrics for it to shape a fallback, and the build warns unless that step is off.
-const parkinsans = Parkinsans({ subsets: ["latin"], adjustFontFallback: false });
 
 const WORDS = ["Fill", "the", "screen", "with", "color"];
 const COPIED_MS = 1300;
@@ -17,7 +14,7 @@ const COPIED_MS = 1300;
 const sheetTextDelay = (k: number) => k * 70 + 200;
 const overlapTextDelay = (k: number) => k * 70 + 340;
 
-type Vars = CSSProperties & Record<`--${string}`, string>;
+export type Vars = CSSProperties & Record<`--${string}`, string>;
 
 /** The hex codes in print order: five sheets, then four overlaps. */
 function codesOf(view: HomeView): string[] {
@@ -114,12 +111,7 @@ export function HomeSheets() {
       style={colorsOf(view)}
       data-arriving={arriving}
     >
-      <header className={styles.bar}>
-        <span className={styles.name}>palette-lab</span>
-        <Link href="/about" className={styles.barLink}>
-          About
-        </Link>
-      </header>
+      <SiteStrip link={{ href: "/about", label: "About" }} className={styles.bar} />
 
       <main>
         <div aria-hidden="true">
