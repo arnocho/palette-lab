@@ -26,7 +26,7 @@ Undo and Redo in the strip, or Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z, step back and fo
 
 The padlock under a color locks it, so Generate keeps it. Locks last until a reload.
 
-Export in the strip, or E, shows the palette as CSS variables, Tailwind theme or JSON tokens; Copy puts the shown text on the clipboard.
+Export in the strip, or E, shows the palette as CSS variables, Tailwind theme or JSON tokens; With shades exports each color as its eleven shades, `palette-1-50` to `palette-1-950`. Copy puts the shown text on the clipboard.
 
 `/palette?colors=FF0000-00FF00-0000FF` opens that palette (2 to 10 colors, six hex digits each); any other value opens the sample palette. The address follows every edit, so a bookmark or a reload gives back the palette on screen.
 

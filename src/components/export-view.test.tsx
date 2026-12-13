@@ -69,6 +69,31 @@ describe("ExportView", () => {
     expect(onCopy).toHaveBeenCalledExactlyOnceWith(format(TEN), name);
   });
 
+  it("starts without shades, keeps With shades across formats, and Copy hands on the shaded text", () => {
+    const { onCopy } = mount();
+    expect(button("With shades")?.getAttribute("aria-pressed")).toBe("false");
+    expect(shown()).toBe(toCssVariables(TEN));
+    act(() => button("With shades")?.click());
+    expect(button("With shades")?.getAttribute("aria-pressed")).toBe("true");
+    expect(shown()).toBe(toCssVariables(TEN, true));
+    act(() => button("JSON tokens")?.click());
+    expect(button("With shades")?.getAttribute("aria-pressed")).toBe("true");
+    expect(shown()).toBe(toJsonTokens(TEN, true));
+    act(() => button("Copy")?.click());
+    expect(onCopy).toHaveBeenCalledExactlyOnceWith(toJsonTokens(TEN, true), "JSON tokens");
+    act(() => button("With shades")?.click());
+    expect(shown()).toBe(toJsonTokens(TEN));
+  });
+
+  it("opens without shades again after it was closed with them on", () => {
+    mount();
+    act(() => button("With shades")?.click());
+    act(() => root?.unmount());
+    mount();
+    expect(button("With shades")?.getAttribute("aria-pressed")).toBe("false");
+    expect(shown()).toBe(toCssVariables(TEN));
+  });
+
   it("closes on Close", () => {
     const { onClose } = mount();
     act(() => button("Close")?.click());

@@ -218,6 +218,8 @@
   text-decoration: underline 2px;
   text-underline-offset: 5px;
 }
+/* With shades is not a format: the bar's 24 px column gap sets it apart from them. */
+.shadesToggle { margin-left: 16px; }
 
 /* The text keeps its line breaks and indentation and scrolls in place, both ways, so the page never does. */
 .exportText {
