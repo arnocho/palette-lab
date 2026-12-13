@@ -43,7 +43,7 @@ export function ExportView({ colors, status, onCopy, onClose }: ExportViewProps)
               type="button"
               aria-pressed={f === shown}
               onClick={() => setShown(f)}
-              className={`${styles.stripAction} ${styles.format}`}
+              className={`${styles.textAction} ${styles.format}`}
             >
               {f.label}
             </button>
@@ -53,7 +53,7 @@ export function ExportView({ colors, status, onCopy, onClose }: ExportViewProps)
           <button type="button" ref={copyButton} onClick={() => onCopy(text, shown.label)} className={styles.primary}>
             Copy
           </button>
-          <button type="button" onClick={() => dialog.current?.close()} className={styles.stripAction}>
+          <button type="button" onClick={() => dialog.current?.close()} className={styles.textAction}>
             Close
           </button>
         </div>

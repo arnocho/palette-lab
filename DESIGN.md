@@ -76,17 +76,22 @@ styled in `palette.module.css`.
     right; the actions, right-aligned, on the row next to the palette.
   - Under 640 px wide or 500 px high, the name and Source code are left out: About has both. Under 640 px the labels
     and the actions are 14 px.
-  - Actions are words: Generate, then Export. Generate is the one primary action: the pill in ink with white text,
-    44 px high to fit the strip, 700 at 1rem. The actions that follow it are plain text buttons, 600, 44 px high,
-    8 px apart, underlined on hover with no motion. Each layout keeps room for two more actions and a third link,
-    and for the longest status, "Copied Tailwind theme".
+  - Actions are words: Generate, Undo, Redo, then Export. Generate is the one primary action: the pill in ink with
+    white text, 44 px high to fit the strip, 700 at 1rem. The actions that follow it are plain text buttons, 600,
+    44 px high, 8 px apart. Each layout keeps room for these and a third link, and for the longest status, "Copied
+    Tailwind theme".
   - An action's ring runs onto the palette, so it is ink on a 2 px white rim, as on a seam.
   - The status: "Sample palette", or for 1.5 s "Copied #XXXXXX", "Copied CSS variables", "Copied Tailwind theme",
-    "Copied JSON tokens", "Not a hex code", "New palette" or "All colors are locked". A later message replaces an
-    earlier one.
+    "Copied JSON tokens", "Not a hex code", "New palette", "All colors are locked", "Undone" or "Redone". A later
+    message replaces an earlier one.
 - Generate, or Space while nothing else has focus, gives every unlocked band the color at its place in a new palette
   of the same size, never the one on screen. A locked band keeps its color. With every band locked nothing changes
   and the status says "All colors are locked". On a button, a link or a field, Space keeps its own effect.
+- Undo and Redo follow Generate as text buttons. They step back and forth through the last 50 changes to the palette
+  and its locks: a generation, an edit, an added or removed band, a lock or an unlock. A change that leaves the
+  palette as it was is no step, and a new change empties Redo. With nothing to step a button shows at 40% ink, does
+  nothing and is announced as unavailable. Cmd+Z or Ctrl+Z undoes and Shift with either redoes, except in a text
+  field, which keeps its own undo. Nothing is kept after a reload.
 - Export, or E anywhere but in a text field, opens the export view (see Views over the palette): the palette as CSS
   variables, the Tailwind theme or JSON tokens, one at a time, from `EXPORT_FORMATS` in `src/lib/export.ts`. It
   opens on CSS variables. Copy puts the text shown on the clipboard; a refused clipboard says nothing.
@@ -125,7 +130,7 @@ A view shows something about the palette on `/palette` in place of the bands. Th
 - It is a modal dialog (`showModal`) that covers the palette from the strip's lower edge (`--strip-height` in
   `palette.module.css`) to the bottom of the screen, on white, in Parkinsans, with no shadow, radius or motion.
 - The strip stays in sight and its status keeps reporting, but its links and actions cannot be used. No palette key
-  acts: not Space, not E.
+  acts: not Space, E, or Cmd+Z and Ctrl+Z.
 - Opening moves focus into the view, onto its one primary action. Tab stays inside the view.
 - Its controls sit in a bar at its top: the choices on the left, then the primary action and Close on the right;
   under 640 px those two keep the top row and the choices wrap below. Controls keep the strip's measures: 44 px,

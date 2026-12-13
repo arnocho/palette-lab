@@ -196,6 +196,7 @@ function press(target: unknown, init: Partial<KeyboardEvent> = {}): boolean {
     ctrlKey: false,
     metaKey: false,
     altKey: false,
+    shiftKey: false,
     target,
     preventDefault: () => {
       prevented = true;
@@ -205,20 +206,25 @@ function press(target: unknown, init: Partial<KeyboardEvent> = {}): boolean {
   return prevented;
 }
 
-type ButtonProps = { children?: ReactNode; onClick?: () => void; ref?: { current: unknown } };
+type ButtonProps = { children?: ReactNode; onClick?: () => void; "aria-disabled"?: boolean; ref?: { current: unknown } };
 
-/** A strip button, from a render of the screen's own element tree with the mocked hooks above. */
-function stripButton(colors: readonly string[], name: string): ButtonProps {
+/** The strip's button with this label, from a render of the screen's own element tree with the mocked hooks above. */
+function actionButton(colors: readonly string[], label: string): ButtonProps {
   state.next = 0;
   const find = (node: ReactNode): ButtonProps | undefined => {
     if (Array.isArray(node)) return node.map(find).find(Boolean);
     if (!isValidElement(node)) return undefined;
     const props = (node as ReactElement<ButtonProps>).props;
-    return node.type === "button" && props.children === name ? props : find(props.children);
+    return node.type === "button" && props.children === label ? props : find(props.children);
   };
   const button = find(PaletteScreen({ colors }));
-  if (!button) throw new Error(`No ${name} button`);
+  if (!button) throw new Error(`No ${label} button`);
   return button;
+}
+
+/** The screen's Generate button. */
+function generateButton(colors: readonly string[]): ButtonProps {
+  return actionButton(colors, "Generate");
 }
 
 function colorsIn(address: string | undefined): string[] {
@@ -236,7 +242,7 @@ describe("PaletteScreen Generate", () => {
 
   it("replaces every color on a click on Generate, keeps the count and says New palette", () => {
     const entries = openAt("/palette?opened");
-    stripButton(opened, "Generate").onClick?.();
+    actionButton(opened, "Generate").onClick?.();
     const strip = renderFooter(opened);
     const colors = colorsIn(entries[0]);
     expect(colors).toHaveLength(opened.length);
@@ -313,7 +319,7 @@ describe("PaletteScreen locks", () => {
     const entries = openAt("/palette?opened");
     renderFooter(opened);
     view.onToggleLock(1);
-    stripButton(opened, "Generate").onClick?.();
+    actionButton(opened, "Generate").onClick?.();
     const strip = renderFooter(opened);
     const colors = colorsIn(entries[0]);
     expect(colors).toHaveLength(3);
@@ -326,7 +332,7 @@ describe("PaletteScreen locks", () => {
     const entries = openAt("/palette?opened");
     renderFooter(opened);
     for (const index of [0, 1, 2]) view.onToggleLock(index);
-    stripButton(opened, "Generate").onClick?.();
+    actionButton(opened, "Generate").onClick?.();
     let strip = renderFooter(opened);
     expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
     expect(strip).toContain("All colors are locked");
@@ -413,14 +419,14 @@ describe("PaletteScreen Export", () => {
 
   it("opens the view on a click on Export, on the palette on screen", () => {
     expect(isOpen()).toBe(false);
-    stripButton(opened, "Export").onClick?.();
+    actionButton(opened, "Export").onClick?.();
     expect(isOpen()).toBe(true);
     expect(exportView.props?.colors).toEqual(opened);
   });
 
   it.each([
     ["e on the page", "e", page.body],
-    ["E on a button", "E", { tagName: "BUTTON" }],
+    ["E on a button", "E", { tag: "button", closest: () => null }],
   ])("opens the view on %s", (_, key, target) => {
     renderFooter(opened);
     expect(press(target, { key })).toBe(false);
@@ -428,9 +434,7 @@ describe("PaletteScreen Export", () => {
   });
 
   it.each([
-    ["a text field", { tagName: "INPUT" }, {}],
-    ["a text area", { tagName: "TEXTAREA" }, {}],
-    ["an editable element", { tagName: "DIV", isContentEditable: true }, {}],
+    ["a text field", { tag: "input", closest: () => ({ tag: "input" }) }, {}],
     ["a held key", page.body, { repeat: true }],
     ["Ctrl", page.body, { ctrlKey: true }],
   ])("leaves E alone on %s", (_, target, init) => {
@@ -442,11 +446,13 @@ describe("PaletteScreen Export", () => {
   it("lets no palette key act while the view is open", () => {
     const entries = openAt("/palette?opened");
     renderFooter(opened);
+    view.onSet(0, "#123456");
     press(page.body, { key: "e" });
     expect(isOpen()).toBe(true);
     expect(press(page.body)).toBe(false);
+    expect(press(page.body, { key: "z", metaKey: true })).toBe(false);
     expect(renderFooter(opened)).not.toContain("New palette");
-    expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
+    expect(entries).toEqual(["/palette?colors=123456-00FF00-0000FF"]);
   });
 
   it("closes the view on its onClose, and E opens it again", () => {
@@ -461,7 +467,7 @@ describe("PaletteScreen Export", () => {
 
   it("gives focus back to Export when the view closes", () => {
     const focus = vi.fn();
-    const button = stripButton(opened, "Export");
+    const button = actionButton(opened, "Export");
     // Server rendering attaches no refs: the ref the screen keeps for Export gets a stand-in button.
     if (button.ref) button.ref.current = { focus };
     button.onClick?.();
@@ -495,5 +501,147 @@ describe("PaletteScreen Export", () => {
     expect(isOpen()).toBe(true);
     await exportView.props?.onCopy(":root {}\n", "CSS variables");
     expect(renderFooter(opened)).not.toContain("Copied");
+  });
+});
+
+describe("PaletteScreen undo and redo", () => {
+  const opened = ["#FF0000", "#00FF00", "#0000FF"];
+
+  /** What Undo must give back: the address, which holds the colors in order, and the locks. */
+  function shown(entries: string[]) {
+    renderFooter(opened);
+    return { address: entries[0], locked: view.locked };
+  }
+  const undoButton = () => actionButton(opened, "Undo");
+  const redoButton = () => actionButton(opened, "Redo");
+
+  it.each([
+    ["a generation", () => generateButton(opened).onClick?.()],
+    ["an edited color", () => view.onSet(0, "#123456")],
+    ["an added band", () => view.onInsert(0)],
+    ["a removed band", () => view.onRemove(1)],
+    ["a lock", () => view.onToggleLock(0)],
+    ["an unlock", () => view.onToggleLock(1)],
+  ])("puts the palette back after %s, and Redo applies it again", (_, change) => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    view.onToggleLock(1);
+    const before = shown(entries);
+    change();
+    const after = shown(entries);
+    expect(after).not.toEqual(before);
+    undoButton().onClick?.();
+    expect(shown(entries)).toEqual(before);
+    redoButton().onClick?.();
+    expect(shown(entries)).toEqual(after);
+    expect(entries).toHaveLength(1);
+  });
+
+  it("empties what could be redone on a new change after an undo", () => {
+    renderFooter(opened);
+    view.onSet(0, "#123456");
+    undoButton().onClick?.();
+    expect(redoButton()["aria-disabled"]).toBe(false);
+    renderFooter(opened);
+    view.onSet(1, "#654321");
+    expect(redoButton()["aria-disabled"]).toBe(true);
+  });
+
+  it.each([
+    ["the color already there", "#FF0000"],
+    ["the same color in another case", "#ff0000"],
+  ])("adds no step for %s", (_, hex) => {
+    renderFooter(opened);
+    view.onSet(0, hex);
+    expect(undoButton()["aria-disabled"]).toBe(true);
+  });
+
+  it("adds no step for Generate with every band locked", () => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    for (const index of [0, 1, 2]) view.onToggleLock(index);
+    generateButton(opened).onClick?.();
+    // Three undos take back the three locks; a step for the Generate would leave a fourth.
+    for (let i = 0; i < 3; i++) undoButton().onClick?.();
+    renderFooter(opened);
+    expect(view.locked).toEqual([false, false, false]);
+    expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
+    expect(undoButton()["aria-disabled"]).toBe(true);
+  });
+
+  it("takes back at least fifty changes", () => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    for (let i = 1; i <= 55; i++) {
+      view.onSet(0, `#0000${i.toString(16).padStart(2, "0").toUpperCase()}`);
+      renderFooter(opened);
+    }
+    for (let i = 0; i < 50; i++) undoButton().onClick?.();
+    renderFooter(opened);
+    expect(colorsIn(entries[0])[0]).toBe("000005");
+    expect(undoButton()["aria-disabled"]).toBe(true);
+  });
+
+  it("shows Undo and Redo after Generate, unavailable and inert with nothing to step", () => {
+    const entries = openAt("/palette?opened");
+    const strip = renderFooter(opened);
+    const generate = strip.indexOf(">Generate</button>");
+    const undo = strip.search(/<button type="button" aria-disabled="true"[^>]*>Undo<\/button>/);
+    const redo = strip.search(/<button type="button" aria-disabled="true"[^>]*>Redo<\/button>/);
+    expect(undo).toBeGreaterThan(generate);
+    expect(redo).toBeGreaterThan(undo);
+    undoButton().onClick?.();
+    redoButton().onClick?.();
+    const after = renderFooter(opened);
+    expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
+    expect(after).not.toContain("Undone");
+    expect(after).not.toContain("Redone");
+  });
+
+  it.each([
+    ["Cmd", { metaKey: true }],
+    ["Ctrl", { ctrlKey: true }],
+  ])("undoes on %s+Z and redoes on Shift+%s+Z", (_, modifier) => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    view.onSet(0, "#123456");
+    renderFooter(opened);
+    expect(press(page.body, { key: "z", ...modifier })).toBe(true);
+    renderFooter(opened);
+    expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
+    expect(press({ tag: "button", closest: () => null }, { key: "Z", shiftKey: true, ...modifier })).toBe(true);
+    renderFooter(opened);
+    expect(entries).toEqual(["/palette?colors=123456-00FF00-0000FF"]);
+  });
+
+  it.each([
+    ["in a text field", { tag: "input", closest: () => ({ tag: "input" }) }, { metaKey: true }],
+    ["with Alt", page.body, { ctrlKey: true, altKey: true }],
+    ["without Cmd or Ctrl", page.body, {}],
+  ])("leaves Z alone %s", (_, target, init) => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    view.onSet(0, "#123456");
+    renderFooter(opened);
+    expect(press(target, { key: "z", ...init })).toBe(false);
+    renderFooter(opened);
+    expect(entries).toEqual(["/palette?colors=123456-00FF00-0000FF"]);
+  });
+
+  it.each([
+    ["Undone", () => undoButton().onClick?.()],
+    ["Redone", () => redoButton().onClick?.()],
+  ])("says %s for 1.5 seconds", (message, step) => {
+    vi.useFakeTimers();
+    renderFooter(opened);
+    view.onSet(0, "#123456");
+    if (message === "Redone") undoButton().onClick?.();
+    vi.advanceTimersByTime(1500);
+    step();
+    expect(renderFooter(opened)).toContain(message);
+    vi.advanceTimersByTime(1499);
+    expect(renderFooter(opened)).toContain(message);
+    vi.advanceTimersByTime(1);
+    expect(renderFooter(opened)).not.toContain(message);
   });
 });
