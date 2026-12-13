@@ -246,8 +246,8 @@
 
 /* Hex codes: heavy and large, horizontal on phones, vertical in side-by-side bands.
    The size shrinks to fit its band (the li is a size container), never below 24 px.
-   Six Parkinsans figures run up to 3.8em. Side by side, the copy and remove buttons and their gaps (7rem) share
-   the band's length with them. */
+   Six Parkinsans figures run up to 4.4em (CCCCCC is 4.36em). Side by side, the copy, lock and remove buttons, their
+   gaps and 8 px of slack (10.25rem) share the band's length with them. */
 .hex {
   --hex-ample: clamp(2.25rem, 1.5rem + 3vw, 4.5rem);
   font-size: max(1.5rem, min(var(--hex-ample), calc(100cqh - 3.75rem), 22cqw));
@@ -257,16 +257,17 @@
   white-space: nowrap;
 }
 
-/* Phone bands too short to stack the hex over the buttons: the buttons go beside it (see .band-body). */
+/* Phone bands too short to stack the hex over the buttons: the buttons go beside it (see .band-body), and the hex
+   shares the band's width with them, their gaps and the 52 px kept for the seam's "+" (13rem). */
 @media (max-width: 47.99rem) {
   @container (max-height: 6.5rem) {
-    .hex { font-size: max(1.5rem, min(var(--hex-ample), 80cqh, 22cqw)); }
+    .hex { font-size: max(1.5rem, min(var(--hex-ample), 80cqh, 22cqw, calc((100cqw - 13rem) / 4.4))); }
   }
 }
 
 @media (min-width: 48rem) {
   .hex {
-    font-size: max(1.5rem, min(var(--hex-ample), 60cqw, calc((100cqh - 7rem) / 3.8)));
+    font-size: max(1.5rem, min(var(--hex-ample), 60cqw, calc((100cqh - 10.25rem) / 4.4)));
     writing-mode: vertical-rl;
     transform: rotate(180deg); /* reads bottom to top */
   }
@@ -278,8 +279,8 @@
   position: relative;
   cursor: pointer;
 }
-/* A 44 px hit area around short text that moves nothing. The copy and remove row paints later (it has a translate),
-   so it keeps any overlap; the seam is z-10 above both. */
+/* A 44 px hit area around short text that moves nothing. The band buttons' row is positioned and paints later, so
+   it keeps any overlap; the seam is z-10 above both. */
 .hexEdit::before {
   content: "";
   position: absolute;

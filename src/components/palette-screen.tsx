@@ -30,11 +30,13 @@ type PaletteScreenProps = {
 /**
  * The whole screen: the top strip, which links to the source and the about page, reports what just happened and
  * holds the actions, and the palette. The address always holds the palette on screen in its one form, so a bookmark
- * or a reload gives it back.
+ * or a reload gives it back. Which bands are locked is kept beside the palette, not in the address.
  */
 export function PaletteScreen({ colors }: PaletteScreenProps) {
   const [palette, setPalette] = useState<readonly string[]>(colors);
   const [status, setStatus] = useState<string | null>(null);
+  // Which bands Generate keeps, by position as the palette is. Not in the address: a reload unlocks them all.
+  const [locked, setLocked] = useState<readonly boolean[]>(colors.map(() => false));
   const [exporting, setExporting] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const exportButton = useRef<HTMLButtonElement>(null);
@@ -67,20 +69,31 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
   });
 
   function generate() {
-    setPalette(generateNewPalette(palette, randomSeed));
+    const next = generateNewPalette(palette, randomSeed, locked);
+    if (!next) {
+      say("All colors are locked");
+      return;
+    }
+    setPalette(next);
     say("New palette");
   }
 
   function insert(index: number) {
     setPalette((current) => insertMidpoint(current, index));
+    setLocked((current) => [...current.slice(0, index + 1), false, ...current.slice(index + 1)]);
   }
 
   function remove(index: number) {
     setPalette((current) => removeAt(current, index));
+    setLocked((current) => current.filter((_, i) => i !== index));
   }
 
   function set(index: number, hex: string) {
     setPalette((current) => setAt(current, index, hex));
+  }
+
+  function toggleLock(index: number) {
+    setLocked((current) => current.map((isLocked, i) => (i === index ? !isLocked : isLocked)));
   }
 
   // One message at a time: a new one replaces the last and gets the whole time on screen.
@@ -136,11 +149,13 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
         <h1 className="sr-only">palette-lab</h1>
         <PaletteView
           colors={palette}
+          locked={locked}
           onCopy={(hex) => copy(hex, hex)}
           onInsert={insert}
           onRemove={remove}
           onSet={set}
           onInvalidHex={() => say("Not a hex code")}
+          onToggleLock={toggleLock}
         />
       </main>
       {exporting && <ExportView colors={palette} status={status} onCopy={copy} onClose={closeExport} />}

@@ -6,15 +6,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { removeAt, SAMPLE_PALETTE, setAt } from "@/lib/palette";
 import { PaletteView } from "./palette-view";
 
-function render(colors: string[]) {
+function render(colors: string[], locked: boolean[] = colors.map(() => false)) {
   return renderToStaticMarkup(
     <PaletteView
       colors={colors}
+      locked={locked}
       onCopy={() => {}}
       onInsert={() => {}}
       onRemove={() => {}}
       onSet={() => {}}
       onInvalidHex={() => {}}
+      onToggleLock={() => {}}
     />,
   );
 }
@@ -26,6 +28,7 @@ describe("PaletteView remove button", () => {
     const html = render(["#000000", "#FFFFFF"]);
     expect(count(html, "Remove color")).toBe(0);
     expect(count(html, "Copy color")).toBe(2);
+    expect(count(html, "Lock color")).toBe(2);
   });
 
   it("is on every band above two", () => {
@@ -50,6 +53,17 @@ describe("PaletteView hex code", () => {
   });
 });
 
+describe("PaletteView lock button", () => {
+  it("names the lock by what it does, right after copy and before remove", () => {
+    const html = render([...SAMPLE_PALETTE], [false, true, false, false, false]);
+    expect(count(html, "Lock color 1, #243B4A")).toBe(1);
+    expect(count(html, "Unlock color 2, #47726A")).toBe(1);
+    expect(html.indexOf('"Copy color 2, ')).toBeLessThan(html.indexOf('"Unlock color 2, '));
+    expect(html.indexOf('"Unlock color 2, ')).toBeLessThan(html.indexOf('"Remove color 2, '));
+    expect(html.indexOf('"Remove color 2, ')).toBeLessThan(html.indexOf('"Edit color 3, '));
+  });
+});
+
 // React only flushes updates inside act() when it is told it runs in a test.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -66,11 +80,14 @@ describe("PaletteView hex field", () => {
     const onSet = vi.fn();
     const onCopy = vi.fn();
     const onInvalidHex = vi.fn();
+    const onToggleLock = vi.fn();
     function Harness() {
       const [palette, setPalette] = useState(colors);
+      const [locked, setLocked] = useState(colors.map(() => false));
       return (
         <PaletteView
           colors={palette}
+          locked={locked}
           onCopy={onCopy}
           onInsert={() => {}}
           onRemove={(index) => setPalette((current) => removeAt(current, index))}
@@ -79,6 +96,10 @@ describe("PaletteView hex field", () => {
             setPalette((current) => setAt(current, index, hex));
           }}
           onInvalidHex={onInvalidHex}
+          onToggleLock={(index) => {
+            onToggleLock(index);
+            setLocked((current) => current.map((l, i) => (i === index ? !l : l)));
+          }}
         />
       );
     }
@@ -86,7 +107,7 @@ describe("PaletteView hex field", () => {
     document.body.append(container);
     root = createRoot(container);
     act(() => root?.render(<Harness />));
-    return { onSet, onCopy, onInvalidHex };
+    return { onSet, onCopy, onInvalidHex, onToggleLock };
   }
 
   const control = (label: string) => document.querySelector<HTMLElement>(`[aria-label^="${label}"]`);
@@ -166,5 +187,15 @@ describe("PaletteView hex field", () => {
     mount(SAMPLE_PALETTE);
     act(() => control("Remove color 2,")?.click());
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Copy color 2, #D9C27E");
+  });
+
+  it("toggles a band's lock, and the button keeps focus under its new name", () => {
+    const { onToggleLock } = mount(SAMPLE_PALETTE);
+    const lock = control("Lock color 2,");
+    act(() => lock?.focus());
+    act(() => lock?.click());
+    expect(onToggleLock).toHaveBeenCalledExactlyOnceWith(1);
+    expect(document.activeElement).toBe(lock);
+    expect(lock?.getAttribute("aria-label")).toBe("Unlock color 2, #47726A");
   });
 });

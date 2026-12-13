@@ -6,22 +6,48 @@ import styles from "./palette.module.css";
 
 type PaletteViewProps = {
   colors: readonly string[];
+  locked: readonly boolean[];
   onCopy: (hex: string) => void;
   onInsert: (index: number) => void;
   onRemove: (index: number) => void;
   onSet: (index: number, hex: string) => void;
   onInvalidHex: () => void;
+  onToggleLock: (index: number) => void;
 };
 
 const ACTION_CLASS = `flex size-11 cursor-pointer items-center justify-center rounded-full ${styles.action}`;
 
+// A band's buttons show while the band (not its seam) is hovered or one of them has keyboard focus, and always on
+// touch screens. Each button carries it, rather than their row, so a locked band's lock can stay shown.
+const REVEAL_CLASS =
+  " opacity-0 translate-y-1 transition-[opacity,translate] duration-150 group-[:hover:not(:has([data-seam]:hover))]/band:translate-y-0 group-[:hover:not(:has([data-seam]:hover))]/band:opacity-100 group-has-[:focus-visible]/actions:translate-y-0 group-has-[:focus-visible]/actions:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100";
+
+const GLYPH_PROPS = {
+  "aria-hidden": true,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinejoin: "round",
+  className: "size-5",
+} as const;
+
 /**
  * Full-bleed palette: one band per color, the hex code set large and printed in ink or white.
  * The hex code is a button: it opens a field in its place, where Enter sets a typed code and Escape keeps the color.
- * Hovering a band (not its seam) or focusing it shows two buttons under the code: copy, and remove (hidden at MIN_BANDS). Between two bands a "+" button inserts their midpoint, up to MAX_BANDS.
+ * Hovering a band (not its seam) or focusing it shows three buttons under the code: copy, lock, and remove (hidden at MIN_BANDS). A locked band's lock is always shown. Between two bands a "+" button inserts their midpoint, up to MAX_BANDS.
  * Bands stack on narrow screens and sit side by side from the md breakpoint.
  */
-export function PaletteView({ colors, onCopy, onInsert, onRemove, onSet, onInvalidHex }: PaletteViewProps) {
+export function PaletteView({
+  colors,
+  locked,
+  onCopy,
+  onInsert,
+  onRemove,
+  onSet,
+  onInvalidHex,
+  onToggleLock,
+}: PaletteViewProps) {
   const growable = canInsert(colors);
   const shrinkable = canRemove(colors);
   // After a change that unmounts the focused control (the last "+", a removed band's buttons, or the hex field),
@@ -89,6 +115,7 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove, onSet, onInval
     <ol role="list" aria-label="Palette" className="flex min-h-0 flex-1 flex-col md:flex-row">
       {colors.map((raw, index) => {
         const hex = normalizeHex(raw);
+        const isLocked = locked[index] === true;
         return (
           <li
             key={index}
@@ -132,26 +159,30 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove, onSet, onInval
                   {hex.slice(1)}
                 </button>
               )}
-              <div className="flex gap-2 opacity-0 translate-y-1 transition-[opacity,translate] duration-150 group-[:hover:not(:has([data-seam]:hover))]/band:translate-y-0 group-[:hover:not(:has([data-seam]:hover))]/band:opacity-100 has-[:focus-visible]:translate-y-0 has-[:focus-visible]:opacity-100 md:flex-col [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+              <div className="group/actions relative flex gap-2 md:flex-col">
                 {/* The ink is on the glyphs, not the buttons: they keep the band's color so the focus ring reaches 3:1. */}
                 <button
                   type="button"
                   aria-label={`Copy color ${index + 1}, ${hex}`}
                   onClick={() => onCopy(hex)}
                   ref={takeFocus(index, "copy")}
-                  className={ACTION_CLASS}
+                  className={ACTION_CLASS + REVEAL_CLASS}
                 >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinejoin="round"
-                    className="size-5"
-                  >
+                  <svg {...GLYPH_PROPS}>
                     <rect x="8" y="8" width="12" height="12" rx="2" />
                     <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`${isLocked ? "Unlock" : "Lock"} color ${index + 1}, ${hex}`}
+                  onClick={() => onToggleLock(index)}
+                  className={isLocked ? ACTION_CLASS : ACTION_CLASS + REVEAL_CLASS}
+                >
+                  {/* A closed padlock on a locked band, an open one otherwise. */}
+                  <svg {...GLYPH_PROPS}>
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d={isLocked ? "M8 11V7a4 4 0 0 1 8 0v4" : "M8 11V7a4 4 0 0 1 7.75-1.4"} />
                   </svg>
                 </button>
                 {shrinkable ? (
@@ -159,7 +190,7 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove, onSet, onInval
                     type="button"
                     aria-label={`Remove color ${index + 1}, ${hex}`}
                     onClick={() => remove(index)}
-                    className={ACTION_CLASS}
+                    className={ACTION_CLASS + REVEAL_CLASS}
                   >
                     <span
                       aria-hidden="true"
@@ -172,12 +203,13 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove, onSet, onInval
               </div>
             </div>
             {growable && index < colors.length - 1 ? (
-              // Straddles the band's trailing edge: the bottom edge on phones, the right edge from md. On phones the +
-              // sits at the right end of its seam, clear of the hex code and the buttons centred in the band.
+              // Straddles the band's trailing edge: the bottom edge on phones, the right edge from md. The + sits at the
+              // far end of its seam, 8 px in (the right end on phones, the bottom end from md), clear of the hex code
+              // and the buttons centred in the band.
               // The whole 44 px strip catches the pointer and reveals the +; a click off the + does nothing.
               <div
                 data-seam
-                className="group/seam absolute inset-x-0 bottom-0 z-10 flex h-11 translate-y-1/2 items-center justify-end pe-2 md:justify-center md:pe-0 md:inset-x-auto md:inset-y-0 md:right-0 md:h-auto md:w-11 md:translate-x-1/2 md:translate-y-0"
+                className="group/seam absolute inset-x-0 bottom-0 z-10 flex h-11 translate-y-1/2 items-center justify-end pe-2 md:items-end md:justify-center md:pe-0 md:pb-2 md:inset-x-auto md:inset-y-0 md:right-0 md:h-auto md:w-11 md:translate-x-1/2 md:translate-y-0"
               >
                 <button
                   type="button"
