@@ -26,3 +26,10 @@ export function toJsonTokens(colors: readonly string[]): string {
   });
   return `${JSON.stringify({ palette }, null, 2)}\n`;
 }
+
+/** The export formats, in the order the export view offers them, each with the name a person sees. */
+export const EXPORT_FORMATS = [
+  { label: "CSS variables", format: toCssVariables },
+  { label: "Tailwind theme", format: toTailwindTheme },
+  { label: "JSON tokens", format: toJsonTokens },
+] as const;

@@ -26,6 +26,8 @@ Undo and Redo in the strip, or Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z, step back and fo
 
 The padlock under a color locks it, so Generate keeps it. Locks last until a reload.
 
+Export in the strip, or E, shows the palette as CSS variables, Tailwind theme or JSON tokens; Copy puts the shown text on the clipboard.
+
 `/palette?colors=FF0000-00FF00-0000FF` opens that palette (2 to 10 colors, six hex digits each); any other value opens the sample palette. The address follows every edit, so a bookmark or a reload gives back the palette on screen.
 
 `/` is the home page: five overlapping sheets of a showcase palette. Click a hex code to copy it, Next palette shows another, and Open the palette opens the palette on show at its address.
@@ -56,6 +58,7 @@ CI runs the same four on every pull request.
 - `src/lib/harmony.ts`: `generatePalette`, the rule for a new palette from a seed (harmony scheme, even lightness), and `generateNewPalette`, which keeps the locked colors and never gives back the palette on screen.
 - `src/lib/export.ts`: the palette as CSS variables, a Tailwind theme and JSON design tokens.
 - `src/components/palette-view.tsx`: the full-screen bands.
+- `src/components/export-view.tsx`: the export view, the palette as text with Copy.
 - `src/app/page.tsx`: the home page.
 - `src/app/about/page.tsx`: the about page.
 - `docs/images/`: the README images.

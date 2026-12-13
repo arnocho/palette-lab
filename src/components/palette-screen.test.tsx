@@ -54,6 +54,17 @@ const view = vi.hoisted(
     onInvalidHex: () => {},
   }),
 );
+// The export view is a dialog only a browser runs (see export-view.test.tsx); these tests need whether it is mounted
+// and what the screen hands it.
+type ExportProps = { colors: readonly string[]; onCopy: (text: string, name: string) => Promise<void>; onClose: () => void };
+const exportView = vi.hoisted(() => ({ props: null as ExportProps | null }));
+vi.mock("@/components/export-view", () => ({
+  ExportView: (props: ExportProps) => {
+    exportView.props = props;
+    return null;
+  },
+}));
+
 vi.mock("@/components/palette-view", () => ({
   PaletteView: (props: Edits) => {
     Object.assign(view, props);
@@ -97,6 +108,7 @@ function openAt(address: string, hash = "") {
 // Every render of the screen runs its mount effect, which writes to the history.
 beforeEach(() => {
   state.values = [];
+  exportView.props = null;
   openAt("/palette");
 });
 
@@ -194,7 +206,7 @@ function press(target: unknown, init: Partial<KeyboardEvent> = {}): boolean {
   return prevented;
 }
 
-type ButtonProps = { children?: ReactNode; onClick?: () => void; "aria-disabled"?: boolean };
+type ButtonProps = { children?: ReactNode; onClick?: () => void; "aria-disabled"?: boolean; ref?: { current: unknown } };
 
 /** The strip's button with this label, from a render of the screen's own element tree with the mocked hooks above. */
 function actionButton(colors: readonly string[], label: string): ButtonProps {
@@ -230,7 +242,7 @@ describe("PaletteScreen Generate", () => {
 
   it("replaces every color on a click on Generate, keeps the count and says New palette", () => {
     const entries = openAt("/palette?opened");
-    generateButton(opened).onClick?.();
+    actionButton(opened, "Generate").onClick?.();
     const strip = renderFooter(opened);
     const colors = colorsIn(entries[0]);
     expect(colors).toHaveLength(opened.length);
@@ -307,7 +319,7 @@ describe("PaletteScreen locks", () => {
     const entries = openAt("/palette?opened");
     renderFooter(opened);
     view.onToggleLock(1);
-    generateButton(opened).onClick?.();
+    actionButton(opened, "Generate").onClick?.();
     const strip = renderFooter(opened);
     const colors = colorsIn(entries[0]);
     expect(colors).toHaveLength(3);
@@ -320,7 +332,7 @@ describe("PaletteScreen locks", () => {
     const entries = openAt("/palette?opened");
     renderFooter(opened);
     for (const index of [0, 1, 2]) view.onToggleLock(index);
-    generateButton(opened).onClick?.();
+    actionButton(opened, "Generate").onClick?.();
     let strip = renderFooter(opened);
     expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
     expect(strip).toContain("All colors are locked");
@@ -386,6 +398,109 @@ describe("PaletteScreen status", () => {
     expect(renderFooter(SAMPLE_PALETTE)).toContain("Not a hex code");
     vi.advanceTimersByTime(500);
     expect(renderFooter(SAMPLE_PALETTE)).not.toContain("Not a hex code");
+  });
+});
+
+describe("PaletteScreen Export", () => {
+  const opened = ["#FF0000", "#00FF00", "#0000FF"];
+
+  /** Renders the screen and says whether the export view is mounted in it. */
+  function isOpen(): boolean {
+    exportView.props = null;
+    renderFooter(opened);
+    return exportView.props !== null;
+  }
+
+  it("shows Export as a button after Generate", () => {
+    const strip = renderFooter(opened);
+    const generate = strip.search(/<button type="button"[^>]*>Generate<\/button>/);
+    expect(strip.search(/<button type="button"[^>]*>Export<\/button>/)).toBeGreaterThan(generate);
+  });
+
+  it("opens the view on a click on Export, on the palette on screen", () => {
+    expect(isOpen()).toBe(false);
+    actionButton(opened, "Export").onClick?.();
+    expect(isOpen()).toBe(true);
+    expect(exportView.props?.colors).toEqual(opened);
+  });
+
+  it.each([
+    ["e on the page", "e", page.body],
+    ["E on a button", "E", { tag: "button", closest: () => null }],
+  ])("opens the view on %s", (_, key, target) => {
+    renderFooter(opened);
+    expect(press(target, { key })).toBe(false);
+    expect(isOpen()).toBe(true);
+  });
+
+  it.each([
+    ["a text field", { tag: "input", closest: () => ({ tag: "input" }) }, {}],
+    ["a held key", page.body, { repeat: true }],
+    ["Ctrl", page.body, { ctrlKey: true }],
+  ])("leaves E alone on %s", (_, target, init) => {
+    renderFooter(opened);
+    press(target, { key: "e", ...init });
+    expect(isOpen()).toBe(false);
+  });
+
+  it("lets no palette key act while the view is open", () => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    view.onSet(0, "#123456");
+    press(page.body, { key: "e" });
+    expect(isOpen()).toBe(true);
+    expect(press(page.body)).toBe(false);
+    expect(press(page.body, { key: "z", metaKey: true })).toBe(false);
+    expect(renderFooter(opened)).not.toContain("New palette");
+    expect(entries).toEqual(["/palette?colors=123456-00FF00-0000FF"]);
+  });
+
+  it("closes the view on its onClose, and E opens it again", () => {
+    renderFooter(opened);
+    press(page.body, { key: "e" });
+    expect(isOpen()).toBe(true);
+    exportView.props?.onClose();
+    expect(isOpen()).toBe(false);
+    press(page.body, { key: "e" });
+    expect(isOpen()).toBe(true);
+  });
+
+  it("gives focus back to Export when the view closes", () => {
+    const focus = vi.fn();
+    const button = actionButton(opened, "Export");
+    // Server rendering attaches no refs: the ref the screen keeps for Export gets a stand-in button.
+    if (button.ref) button.ref.current = { focus };
+    button.onClick?.();
+    expect(isOpen()).toBe(true);
+    expect(focus).not.toHaveBeenCalled();
+    exportView.props?.onClose();
+    expect(focus).toHaveBeenCalledOnce();
+    expect(isOpen()).toBe(false);
+  });
+
+  it("copies the text it is handed and names the format for 1.5 seconds", async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    renderFooter(opened);
+    press(page.body, { key: "e" });
+    expect(isOpen()).toBe(true);
+    await exportView.props?.onCopy("@theme {}\n", "Tailwind theme");
+    expect(writeText).toHaveBeenCalledExactlyOnceWith("@theme {}\n");
+    expect(renderFooter(opened)).toContain("Copied Tailwind theme");
+    vi.advanceTimersByTime(1499);
+    expect(renderFooter(opened)).toContain("Copied Tailwind theme");
+    vi.advanceTimersByTime(1);
+    expect(renderFooter(opened)).not.toContain("Copied");
+  });
+
+  it("says nothing when the browser refuses the clipboard", async () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.reject(new Error("denied")) } });
+    renderFooter(opened);
+    press(page.body, { key: "e" });
+    expect(isOpen()).toBe(true);
+    await exportView.props?.onCopy(":root {}\n", "CSS variables");
+    expect(renderFooter(opened)).not.toContain("Copied");
   });
 });
 

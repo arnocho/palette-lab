@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { ExportView } from "@/components/export-view";
 import { PaletteView } from "@/components/palette-view";
 import { parkinsans } from "@/components/parkinsans";
 import { generateNewPalette } from "@/lib/harmony";
@@ -24,7 +25,7 @@ const STATUS_MESSAGE_MS = 1500;
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
 
-// Whether a key pressed on this target belongs to a field, which keeps its own undo.
+// Whether a key pressed on this target belongs to a field, which keeps its own undo and its own letters.
 function isTextEntry(target: EventTarget | null): boolean {
   // Duck-typed rather than `instanceof Element`, so the screen's tests can run without a DOM.
   const element = target as Element | null;
@@ -52,7 +53,9 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
   const [history, setHistory] = useState(startHistory<PaletteState>({ colors, locked: colors.map(() => false) }));
   const { colors: palette, locked } = history.present;
   const [status, setStatus] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const exportButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -65,9 +68,11 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
   // No dependency list: it subscribes again on each render, so the keys always act on the palette on screen.
   // Cmd+Z or Ctrl+Z undoes and adding Shift redoes, anywhere but in a text field. Both modifiers work everywhere, so
   // no platform is sniffed. Space generates only when the page itself has focus; on a button, a link or a field it
-  // keeps its own effect.
+  // keeps its own effect. E opens the export view anywhere but in a text field. While a view is open, no palette key
+  // acts.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      if (exporting) return;
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "z") {
         if (isTextEntry(event.target)) return;
         event.preventDefault();
@@ -75,7 +80,12 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
         else stepBack();
         return;
       }
-      if (event.key !== " " || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "e" || event.key === "E") {
+        if (!isTextEntry(event.target)) setExporting(true);
+        return;
+      }
+      if (event.key !== " ") return;
       if (event.target !== document.body && event.target !== document.documentElement) return;
       event.preventDefault(); // the browser would scroll the page
       generate();
@@ -144,14 +154,20 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
     timer.current = setTimeout(() => setStatus(null), STATUS_MESSAGE_MS);
   }
 
-  async function copy(hex: string) {
+  /** Puts the text on the clipboard and says "Copied <name>". */
+  async function copy(text: string, name: string) {
     try {
-      await navigator.clipboard.writeText(hex);
+      await navigator.clipboard.writeText(text);
     } catch {
       // Insecure context or permission denied: say nothing rather than claim a copy.
       return;
     }
-    say(`Copied ${hex}`);
+    say(`Copied ${name}`);
+  }
+
+  function closeExport() {
+    setExporting(false);
+    exportButton.current?.focus();
   }
 
   return (
@@ -182,6 +198,9 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
           <button type="button" aria-disabled={!canRedo(history)} onClick={stepForward} className={styles.textAction}>
             Redo
           </button>
+          <button type="button" ref={exportButton} onClick={() => setExporting(true)} className={styles.textAction}>
+            Export
+          </button>
         </div>
       </header>
       <main className="flex min-h-0 flex-1 flex-col">
@@ -189,7 +208,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
         <PaletteView
           colors={palette}
           locked={locked}
-          onCopy={copy}
+          onCopy={(hex) => copy(hex, hex)}
           onInsert={insert}
           onRemove={remove}
           onSet={set}
@@ -197,6 +216,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
           onToggleLock={toggleLock}
         />
       </main>
+      {exporting && <ExportView colors={palette} status={status} onCopy={copy} onClose={closeExport} />}
     </div>
   );
 }

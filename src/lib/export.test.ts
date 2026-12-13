@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toCssVariables, toJsonTokens, toTailwindTheme } from "./export";
+import { EXPORT_FORMATS, toCssVariables, toJsonTokens, toTailwindTheme } from "./export";
 import { MAX_BANDS, SAMPLE_PALETTE } from "./palette";
 
 const EXAMPLE = ["#243B4A", "#47726A"];
@@ -101,5 +101,15 @@ describe("toJsonTokens components", () => {
     expect(components(["#000000", "#FFFFFF"], "1")).toEqual([0, 0, 0]);
     expect(components(["#000000", "#FFFFFF"], "2")).toEqual([1, 1, 1]);
     expect(components(["#808080", "#000000"], "1")).toEqual([0.502, 0.502, 0.502]);
+  });
+});
+
+describe("EXPORT_FORMATS", () => {
+  it("offers CSS variables, Tailwind theme and JSON tokens, in that order, each with its function", () => {
+    expect(EXPORT_FORMATS.map(({ label, format }) => [label, format])).toEqual([
+      ["CSS variables", toCssVariables],
+      ["Tailwind theme", toTailwindTheme],
+      ["JSON tokens", toJsonTokens],
+    ]);
   });
 });
