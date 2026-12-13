@@ -5,6 +5,8 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { ExportView } from "@/components/export-view";
 import { PaletteView } from "@/components/palette-view";
 import { parkinsans } from "@/components/parkinsans";
+import { ShadesView } from "@/components/shades-view";
+import { normalizeHex } from "@/lib/color";
 import { generateNewPalette } from "@/lib/harmony";
 import { canRedo, canUndo, commit, redo, startHistory, undo } from "@/lib/history";
 import {
@@ -37,6 +39,9 @@ function isTextEntry(target: EventTarget | null): boolean {
 
 const COLORS: CSSProperties & Record<`--${string}`, string> = { "--ink": HOME_INK, "--paper": HOME_WHITE };
 
+/** The view over the palette on show, if any. */
+type OpenView = { kind: "export" } | { kind: "shades"; index: number };
+
 type PaletteScreenProps = {
   colors: readonly string[];
 };
@@ -53,9 +58,11 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
   const [history, setHistory] = useState(startHistory<PaletteState>({ colors, locked: colors.map(() => false) }));
   const { colors: palette, locked } = history.present;
   const [status, setStatus] = useState<string | null>(null);
-  const [exporting, setExporting] = useState(false);
+  const [view, setView] = useState<OpenView | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const exportButton = useRef<HTMLButtonElement>(null);
+  // The control that opened the view on show, which takes focus back when it closes.
+  const opener = useRef<HTMLElement | null>(null);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -72,7 +79,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
   // acts.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (exporting) return;
+      if (view) return;
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "z") {
         if (isTextEntry(event.target)) return;
         event.preventDefault();
@@ -82,7 +89,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
       }
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "e" || event.key === "E") {
-        if (!isTextEntry(event.target)) setExporting(true);
+        if (!isTextEntry(event.target)) openExport();
         return;
       }
       if (event.key !== " ") return;
@@ -165,9 +172,19 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
     say(`Copied ${name}`);
   }
 
-  function closeExport() {
-    setExporting(false);
-    exportButton.current?.focus();
+  function openExport() {
+    opener.current = exportButton.current;
+    setView({ kind: "export" });
+  }
+
+  function openShades(index: number, button: HTMLElement) {
+    opener.current = button;
+    setView({ kind: "shades", index });
+  }
+
+  function closeView() {
+    setView(null);
+    opener.current?.focus();
   }
 
   return (
@@ -198,7 +215,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
           <button type="button" aria-disabled={!canRedo(history)} onClick={stepForward} className={styles.textAction}>
             Redo
           </button>
-          <button type="button" ref={exportButton} onClick={() => setExporting(true)} className={styles.textAction}>
+          <button type="button" ref={exportButton} onClick={openExport} className={styles.textAction}>
             Export
           </button>
         </div>
@@ -214,9 +231,20 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
           onSet={set}
           onInvalidHex={() => say("Not a hex code")}
           onToggleLock={toggleLock}
+          onShades={openShades}
         />
       </main>
-      {exporting && <ExportView colors={palette} status={status} onCopy={copy} onClose={closeExport} />}
+      {view?.kind === "export" && <ExportView colors={palette} status={status} onCopy={copy} onClose={closeView} />}
+      {/* The palette is inert while a view is open, so the band stays where it was. */}
+      {view?.kind === "shades" && (
+        <ShadesView
+          color={normalizeHex(palette[view.index] ?? "")}
+          index={view.index}
+          status={status}
+          onCopy={(hex) => copy(hex, hex)}
+          onClose={closeView}
+        />
+      )}
     </div>
   );
 }

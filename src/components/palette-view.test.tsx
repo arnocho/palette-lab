@@ -17,6 +17,7 @@ function render(colors: string[], locked: boolean[] = colors.map(() => false)) {
       onSet={() => {}}
       onInvalidHex={() => {}}
       onToggleLock={() => {}}
+      onShades={() => {}}
     />,
   );
 }
@@ -64,6 +65,19 @@ describe("PaletteView lock button", () => {
   });
 });
 
+describe("PaletteView shades button", () => {
+  it("is on every band, named by its color, after lock and before remove", () => {
+    const html = render([...SAMPLE_PALETTE]);
+    expect(count(html, "Shades of color")).toBe(5);
+    expect(html.indexOf('"Lock color 2, ')).toBeLessThan(html.indexOf('"Shades of color 2, #47726A"'));
+    expect(html.indexOf('"Shades of color 2, #47726A"')).toBeLessThan(html.indexOf('"Remove color 2, '));
+  });
+
+  it("stays at two bands, where remove goes", () => {
+    expect(count(render(["#000000", "#FFFFFF"]), "Shades of color")).toBe(2);
+  });
+});
+
 // React only flushes updates inside act() when it is told it runs in a test.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -81,6 +95,7 @@ describe("PaletteView hex field", () => {
     const onCopy = vi.fn();
     const onInvalidHex = vi.fn();
     const onToggleLock = vi.fn();
+    const onShades = vi.fn();
     function Harness() {
       const [palette, setPalette] = useState(colors);
       const [locked, setLocked] = useState(colors.map(() => false));
@@ -100,6 +115,7 @@ describe("PaletteView hex field", () => {
             onToggleLock(index);
             setLocked((current) => current.map((l, i) => (i === index ? !l : l)));
           }}
+          onShades={onShades}
         />
       );
     }
@@ -107,7 +123,7 @@ describe("PaletteView hex field", () => {
     document.body.append(container);
     root = createRoot(container);
     act(() => root?.render(<Harness />));
-    return { onSet, onCopy, onInvalidHex, onToggleLock };
+    return { onSet, onCopy, onInvalidHex, onToggleLock, onShades };
   }
 
   const control = (label: string) => document.querySelector<HTMLElement>(`[aria-label^="${label}"]`);
@@ -197,5 +213,12 @@ describe("PaletteView hex field", () => {
     expect(onToggleLock).toHaveBeenCalledExactlyOnceWith(1);
     expect(document.activeElement).toBe(lock);
     expect(lock?.getAttribute("aria-label")).toBe("Unlock color 2, #47726A");
+  });
+
+  it("hands the shades button's band and the button itself to onShades", () => {
+    const { onShades } = mount(SAMPLE_PALETTE);
+    const shades = control("Shades of color 2, #47726A");
+    act(() => shades?.click());
+    expect(onShades).toHaveBeenCalledExactlyOnceWith(1, shades);
   });
 });

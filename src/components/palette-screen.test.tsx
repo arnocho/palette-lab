@@ -42,11 +42,13 @@ type Edits = {
   onInvalidHex: () => void;
   locked: readonly boolean[];
   onToggleLock: (index: number) => void;
+  onShades: (index: number, opener: HTMLElement) => void;
 };
 const view = vi.hoisted(
   (): Edits => ({
     locked: [],
     onToggleLock: () => {},
+    onShades: () => {},
     onCopy: async () => {},
     onInsert: () => {},
     onRemove: () => {},
@@ -61,6 +63,21 @@ const exportView = vi.hoisted(() => ({ props: null as ExportProps | null }));
 vi.mock("@/components/export-view", () => ({
   ExportView: (props: ExportProps) => {
     exportView.props = props;
+    return null;
+  },
+}));
+
+// The shades view is a dialog too (see shades-view.test.tsx): these tests need what the screen hands it.
+type ShadesProps = {
+  color: string;
+  index: number;
+  onCopy: (hex: string) => Promise<void>;
+  onClose: () => void;
+};
+const shadesView = vi.hoisted(() => ({ props: null as ShadesProps | null }));
+vi.mock("@/components/shades-view", () => ({
+  ShadesView: (props: ShadesProps) => {
+    shadesView.props = props;
     return null;
   },
 }));
@@ -109,6 +126,7 @@ function openAt(address: string, hash = "") {
 beforeEach(() => {
   state.values = [];
   exportView.props = null;
+  shadesView.props = null;
   openAt("/palette");
 });
 
@@ -501,6 +519,66 @@ describe("PaletteScreen Export", () => {
     expect(isOpen()).toBe(true);
     await exportView.props?.onCopy(":root {}\n", "CSS variables");
     expect(renderFooter(opened)).not.toContain("Copied");
+  });
+});
+
+describe("PaletteScreen shades", () => {
+  /** Renders the screen and gives what it hands the shades view, or null when the view is closed. */
+  function shown(): ShadesProps | null {
+    shadesView.props = null;
+    renderFooter(SAMPLE_PALETTE);
+    return shadesView.props;
+  }
+
+  /** Opens the shades of the second band, from a stand-in for its button. */
+  function openSecond(focus = () => {}) {
+    renderFooter(SAMPLE_PALETTE);
+    view.onShades(1, { focus } as unknown as HTMLElement);
+    renderFooter(SAMPLE_PALETTE);
+  }
+
+  it("opens on the band's color and position", () => {
+    expect(shown()).toBeNull();
+    openSecond();
+    expect(shown()).toMatchObject({ color: "#47726A", index: 1 });
+  });
+
+  it("lets no palette key act while the view is open", () => {
+    const entries = openAt("/palette");
+    openSecond();
+    expect(press(page.body)).toBe(false);
+    expect(press(page.body, { key: "z", metaKey: true })).toBe(false);
+    press(page.body, { key: "e" });
+    expect(renderFooter(SAMPLE_PALETTE)).not.toContain("New palette");
+    expect(exportView.props).toBeNull();
+    expect(entries).toEqual(["/palette"]);
+  });
+
+  it("closes on its onClose and gives focus back to the band's shades button", () => {
+    const focus = vi.fn();
+    openSecond(focus);
+    shown()?.onClose();
+    expect(focus).toHaveBeenCalledOnce();
+    expect(shown()).toBeNull();
+  });
+
+  it("copies a shade and says Copied with its code for 1.5 seconds", async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    openSecond();
+    await shown()?.onCopy("#1B3530");
+    expect(writeText).toHaveBeenCalledExactlyOnceWith("#1B3530");
+    expect(renderFooter(SAMPLE_PALETTE)).toContain("Copied #1B3530");
+    vi.advanceTimersByTime(1500);
+    expect(renderFooter(SAMPLE_PALETTE)).not.toContain("Copied");
+  });
+
+  it("says nothing when the browser refuses the clipboard", async () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.reject(new Error("denied")) } });
+    openSecond();
+    await shown()?.onCopy("#1B3530");
+    expect(renderFooter(SAMPLE_PALETTE)).not.toContain("Copied");
   });
 });
 

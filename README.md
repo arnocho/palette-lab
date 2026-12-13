@@ -18,13 +18,15 @@ A person writes the issues; coding agents build them into pull requests; the per
   </tr>
 </table>
 
-Hover or focus a band to show three buttons under its hex code (beside it on short phone bands): copy (the strip confirms it), lock and remove (hidden at two bands). Touch screens always show them. Click a band's hex code, or press Enter on it, to type a new one; Escape keeps the old color.
+Hover or focus a band to show four buttons under its hex code (beside it on short phone bands): copy (the strip confirms it), lock, shades and remove (hidden at two bands). Touch screens always show them. Click a band's hex code, or press Enter on it, to type a new one; Escape keeps the old color.
 
 Generate in the strip, or Space, replaces every unlocked color with a new palette of the same size; the address follows.
 
 Undo and Redo in the strip, or Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z, step back and forth through up to 50 changes: generations, edits, added and removed colors, and locks. They last until a reload.
 
 The padlock under a color locks it, so Generate keeps it. Locks last until a reload.
+
+The shades button shows that color's eleven shades, 50 to 950, over the palette; click one to copy its hex code.
 
 Export in the strip, or E, shows the palette as CSS variables, Tailwind theme or JSON tokens; With shades exports each color as its eleven shades, `palette-1-50` to `palette-1-950`. Copy puts the shown text on the clipboard.
 
@@ -59,6 +61,7 @@ CI runs the same four on every pull request.
 - `src/lib/export.ts`: the palette as CSS variables, a Tailwind theme and JSON design tokens.
 - `src/components/palette-view.tsx`: the full-screen bands.
 - `src/components/export-view.tsx`: the export view, the palette as text with Copy.
+- `src/components/shades-view.tsx`: the shades view, a color's eleven shades to copy.
 - `src/app/page.tsx`: the home page.
 - `src/app/about/page.tsx`: the about page.
 - `docs/images/`: the README images.
