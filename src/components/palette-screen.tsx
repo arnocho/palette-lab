@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BAR_LINK_CLASS, BAR_LINK_LABEL_CLASS } from "@/components/bar-link";
 import { PaletteView } from "@/components/palette-view";
-import { insertMidpoint, removeAt } from "@/lib/palette";
+import { insertMidpoint, isSamplePalette, paletteAddress, removeAt } from "@/lib/palette";
 import { SOURCE_URL } from "@/lib/site";
 
 const COPIED_MESSAGE_MS = 1500;
@@ -13,13 +13,21 @@ type PaletteScreenProps = {
   colors: readonly string[];
 };
 
-/** The whole screen: the palette and the bottom bar, which links to the source and the about page and reports what was copied. */
+/**
+ * The whole screen: the palette and the bottom bar, which links to the source and the about page and reports what
+ * was copied. On load it puts the address in its one form for `colors`, without adding a history entry.
+ */
 export function PaletteScreen({ colors }: PaletteScreenProps) {
   const [palette, setPalette] = useState<readonly string[]>(colors);
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // The address follows the palette it opened with, not later edits. Next keeps its router in step with replaceState.
+  useEffect(() => {
+    window.history.replaceState(null, "", paletteAddress(colors) + window.location.hash);
+  }, [colors]);
 
   function insert(index: number) {
     setPalette((current) => insertMidpoint(current, index));
@@ -63,7 +71,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
           <span role="status" className="text-paper">
             {copied ? `Copied ${copied}` : ""}
           </span>
-          {copied ? null : "Sample palette"}
+          {copied || !isSamplePalette(palette) ? null : "Sample palette"}
         </span>
       </footer>
     </div>
