@@ -10,6 +10,7 @@ import {
   PAPER,
   readableTextColor,
   relativeLuminance,
+  rgbChannels,
 } from "./color";
 import { SAMPLE_PALETTE } from "./palette";
 
@@ -23,6 +24,17 @@ describe("normalizeHex", () => {
     expect(() => normalizeHex("#fff")).toThrow();
     expect(() => normalizeHex("#12345G")).toThrow();
     expect(() => normalizeHex("")).toThrow();
+  });
+});
+
+describe("rgbChannels", () => {
+  it("returns red, green and blue from 0 to 255", () => {
+    expect(rgbChannels("#243b4a")).toEqual([36, 59, 74]);
+    expect(rgbChannels("FF0080")).toEqual([255, 0, 128]);
+  });
+
+  it("rejects an invalid color", () => {
+    expect(() => rgbChannels("abc")).toThrow();
   });
 });
 

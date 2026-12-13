@@ -13,6 +13,12 @@ export function normalizeHex(input: string): string {
   return `#${digits.toUpperCase()}`;
 }
 
+/** The 8-bit sRGB channels of a color: red, green, blue. Throws as normalizeHex does. */
+export function rgbChannels(hex: string): [number, number, number] {
+  const h = normalizeHex(hex);
+  return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+}
+
 function channel(value: number): number {
   const c = value / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -20,11 +26,8 @@ function channel(value: number): number {
 
 /** WCAG 2.2 relative luminance, from 0 (black) to 1 (white). */
 export function relativeLuminance(hex: string): number {
-  const h = normalizeHex(hex).slice(1);
-  const r = channel(parseInt(h.slice(0, 2), 16));
-  const g = channel(parseInt(h.slice(2, 4), 16));
-  const b = channel(parseInt(h.slice(4, 6), 16));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const [r, g, b] = rgbChannels(hex);
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
 /** A color in OKLCH: lightness from 0 to 1, chroma from 0, hue in degrees from 0 to 360. */
@@ -124,11 +127,8 @@ export function colorsWithContrast(colors: readonly string[], background: string
 
 /** The color halfway between two others, averaging each 8-bit sRGB channel (halves round up). */
 export function midpointColor(a: string, b: string): string {
-  const x = normalizeHex(a).slice(1);
-  const y = normalizeHex(b).slice(1);
-  const mid = [0, 2, 4].map((i) => {
-    const value = Math.round((parseInt(x.slice(i, i + 2), 16) + parseInt(y.slice(i, i + 2), 16)) / 2);
-    return value.toString(16).padStart(2, "0");
-  });
+  const [r1, g1, b1] = rgbChannels(a);
+  const [r2, g2, b2] = rgbChannels(b);
+  const mid = [r1 + r2, g1 + g2, b1 + b2].map((sum) => Math.round(sum / 2).toString(16).padStart(2, "0"));
   return normalizeHex(mid.join(""));
 }
