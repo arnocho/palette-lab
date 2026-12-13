@@ -8,6 +8,7 @@ import {
   normalizeHex,
   oklchToHex,
   PAPER,
+  parseHex,
   readableTextColor,
   relativeLuminance,
   rgbChannels,
@@ -24,6 +25,18 @@ describe("normalizeHex", () => {
     expect(() => normalizeHex("#fff")).toThrow();
     expect(() => normalizeHex("#12345G")).toThrow();
     expect(() => normalizeHex("")).toThrow();
+  });
+});
+
+describe("parseHex", () => {
+  it("reads six digits in any case, with or without the hash, as #RRGGBB", () => {
+    expect(parseHex("47726a")).toBe("#47726A");
+    expect(parseHex("47726A")).toBe("#47726A");
+    expect(parseHex("#47726a")).toBe("#47726A");
+  });
+
+  it.each(["", "4772", "47726g", "#47726a0", "fff", "rgb(0,0,0)"])("gives null for %j", (input) => {
+    expect(parseHex(input)).toBeNull();
   });
 });
 

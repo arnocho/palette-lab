@@ -12,6 +12,7 @@ import {
   paletteQuery,
   removeAt,
   SAMPLE_PALETTE,
+  setAt,
   SHOWCASE_PALETTES,
 } from "./palette";
 
@@ -60,6 +61,21 @@ describe("removeAt", () => {
     expect(() => removeAt(input, -1)).toThrow("No band at index -1");
     expect(() => removeAt(input, 3)).toThrow("No band at index 3");
     expect(() => removeAt(input, 0.5)).toThrow("No band at index 0.5");
+  });
+});
+
+describe("setAt", () => {
+  it("sets one band and leaves the input alone", () => {
+    const input = ["#000000", "#FFFFFF"];
+    expect(setAt(input, 1, "#47726A")).toEqual(["#000000", "#47726A"]);
+    expect(input).toEqual(["#000000", "#FFFFFF"]);
+  });
+
+  it("throws on an index with no band", () => {
+    const input = ["#000000", "#FFFFFF"];
+    expect(() => setAt(input, -1, "#47726A")).toThrow("No band at index -1");
+    expect(() => setAt(input, 2, "#47726A")).toThrow("No band at index 2");
+    expect(() => setAt(input, 0.5, "#47726A")).toThrow("No band at index 0.5");
   });
 });
 

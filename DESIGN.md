@@ -92,11 +92,14 @@ rules are in `src/lib/sheets.ts`.
 and `palette-view.tsx`, styled in `palette.module.css`; the face is loaded once for both pages in `parkinsans.ts`.
 
 - A white ground and a white strip on top, 60 px high (56 px below 1000 px or in portrait). On the left the name
-  (Parkinsans 700, 19 px), Source code and About; on the right the status: "Sample palette", or "Copied #XXXXXX" for
-  1.5 s. Links are 16 px, 600, ink with a light underline that darkens on hover. Below 640 px the name is 16 px and
+  (Parkinsans 700, 19 px), Source code and About; on the right the status: "Sample palette", or "Copied #XXXXXX" or
+  "Not a hex code" for 1.5 s, the newer replacing the older. Links are 16 px, 600, ink with a light underline that darkens on hover. Below 640 px the name is 16 px and
   the labels 14 px. Below 460 px the status takes a second line under the links; the strip then grows to fit.
 - Parkinsans only. Band text prints in ink `#08060C` or white (`textOn` in `src/lib/sheets.ts`). Hex codes are 700,
   set as large as their band allows and never under 24 px, under the band rules above.
+- A band's hex code is a button, "Edit color N, #XXXXXX", that answers on at least 44 by 44 px. It opens a field in
+  the code's place, face, size and orientation, with no background or border, holding the six digits selected.
+  Enter sets a valid code and Escape keeps the color; both give focus back to the code.
 - Copy, remove and "+" are round white buttons with ink glyphs.
 - Focus ring on the strip: 3 px ink, 2 px offset. On a band and on a seam, as above.
 - No motion beyond the 150 ms reveals and the strip links' 160 ms underline.
