@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { ExportView } from "@/components/export-view";
 import { PaletteView } from "@/components/palette-view";
 import { parkinsans } from "@/components/parkinsans";
 import { generateNewPalette } from "@/lib/harmony";
@@ -16,6 +17,12 @@ const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
 
 const COLORS: CSSProperties & Record<`--${string}`, string> = { "--ink": HOME_INK, "--paper": HOME_WHITE };
 
+// Duck-typed on the event target, so a key typed into a field or an editable element stays its own.
+function isTextField(target: EventTarget | null): boolean {
+  const node = target as Partial<HTMLElement> | null;
+  return ["INPUT", "TEXTAREA", "SELECT"].includes(node?.tagName ?? "") || node?.isContentEditable === true;
+}
+
 type PaletteScreenProps = {
   colors: readonly string[];
 };
@@ -28,7 +35,9 @@ type PaletteScreenProps = {
 export function PaletteScreen({ colors }: PaletteScreenProps) {
   const [palette, setPalette] = useState<readonly string[]>(colors);
   const [status, setStatus] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const exportButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -39,10 +48,16 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
   }, [palette]);
 
   // No dependency list: it subscribes again on each render, so Space always generates from the palette on screen.
-  // Space acts only when the page itself has focus; on a button, a link or a field it keeps its own effect.
+  // Space acts only when the page itself has focus; on a button, a link or a field it keeps its own effect. E opens
+  // the export view anywhere but in a text field. While a view is open, no palette key acts.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key !== " " || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (exporting || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "e" || event.key === "E") {
+        if (!isTextField(event.target)) setExporting(true);
+        return;
+      }
+      if (event.key !== " ") return;
       if (event.target !== document.body && event.target !== document.documentElement) return;
       event.preventDefault(); // the browser would scroll the page
       generate();
@@ -75,14 +90,20 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
     timer.current = setTimeout(() => setStatus(null), STATUS_MESSAGE_MS);
   }
 
-  async function copy(hex: string) {
+  /** Puts the text on the clipboard and says "Copied <name>". */
+  async function copy(text: string, name: string) {
     try {
-      await navigator.clipboard.writeText(hex);
+      await navigator.clipboard.writeText(text);
     } catch {
       // Insecure context or permission denied: say nothing rather than claim a copy.
       return;
     }
-    say(`Copied ${hex}`);
+    say(`Copied ${name}`);
+  }
+
+  function closeExport() {
+    setExporting(false);
+    exportButton.current?.focus();
   }
 
   return (
@@ -106,19 +127,23 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
           <button type="button" onClick={generate} className={styles.primary}>
             Generate
           </button>
+          <button type="button" ref={exportButton} onClick={() => setExporting(true)} className={styles.stripAction}>
+            Export
+          </button>
         </div>
       </header>
       <main className="flex min-h-0 flex-1 flex-col">
         <h1 className="sr-only">palette-lab</h1>
         <PaletteView
           colors={palette}
-          onCopy={copy}
+          onCopy={(hex) => copy(hex, hex)}
           onInsert={insert}
           onRemove={remove}
           onSet={set}
           onInvalidHex={() => say("Not a hex code")}
         />
       </main>
+      {exporting && <ExportView colors={palette} status={status} onCopy={copy} onClose={closeExport} />}
     </div>
   );
 }
