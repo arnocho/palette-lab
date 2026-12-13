@@ -1,6 +1,8 @@
 import { useRef } from "react";
-import { normalizeHex, readableTextColor } from "@/lib/color";
+import { normalizeHex } from "@/lib/color";
 import { canInsert, canRemove, MAX_BANDS } from "@/lib/palette";
+import { textOn } from "@/lib/sheets";
+import styles from "./palette.module.css";
 
 type PaletteViewProps = {
   colors: readonly string[];
@@ -9,11 +11,10 @@ type PaletteViewProps = {
   onRemove: (index: number) => void;
 };
 
-const ACTION_CLASS =
-  "flex size-11 cursor-pointer items-center justify-center rounded-full bg-paper";
+const ACTION_CLASS = `flex size-11 cursor-pointer items-center justify-center rounded-full ${styles.action}`;
 
 /**
- * Full-bleed palette: one band per color, the hex code set large in the display face.
+ * Full-bleed palette: one band per color, the hex code set large and printed in ink or white.
  * Hovering a band (not its seam) or focusing it shows two buttons under the code: copy, and remove (hidden at MIN_BANDS). Between two bands a "+" button inserts their midpoint, up to MAX_BANDS.
  * Bands stack on narrow screens and sit side by side from the md breakpoint.
  */
@@ -45,13 +46,13 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove }: PaletteViewP
             key={`${index}-${hex}`}
             data-band
             className="group/band @container-[size] relative flex min-h-0 min-w-0 flex-1 items-center justify-center p-[5px]"
-            style={{ backgroundColor: hex, color: readableTextColor(hex) }}
+            style={{ backgroundColor: hex, color: textOn(hex) }}
           >
             {/* The li's padding leaves room for the focus ring to draw on the band's own color. */}
             <div className="band-body">
-              <span className="font-display hex-code">{hex.slice(1)}</span>
+              <span className={styles.hex}>{hex.slice(1)}</span>
               <div className="flex gap-2 opacity-0 translate-y-1 transition-[opacity,translate] duration-150 group-[:hover:not(:has([data-seam]:hover))]/band:translate-y-0 group-[:hover:not(:has([data-seam]:hover))]/band:opacity-100 has-[:focus-visible]:translate-y-0 has-[:focus-visible]:opacity-100 md:flex-col [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
-                {/* No text-ink on the buttons: they inherit the band's color so the focus ring reaches 3:1. */}
+                {/* The ink is on the glyphs, not the buttons: they keep the band's color so the focus ring reaches 3:1. */}
                 <button
                   type="button"
                   aria-label={`Copy color ${index + 1}, ${hex}`}
@@ -71,7 +72,7 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove }: PaletteViewP
                     stroke="currentColor"
                     strokeWidth="2"
                     strokeLinejoin="round"
-                    className="size-5 text-ink"
+                    className="size-5"
                   >
                     <rect x="8" y="8" width="12" height="12" rx="2" />
                     <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
@@ -86,7 +87,7 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove }: PaletteViewP
                   >
                     <span
                       aria-hidden="true"
-                      className="font-sans text-2xl leading-none font-medium text-ink"
+                      className="text-2xl leading-none font-medium"
                     >
                       ×
                     </span>
@@ -105,9 +106,9 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove }: PaletteViewP
                   type="button"
                   aria-label={`Add color between colors ${index + 1} and ${index + 2}`}
                   onClick={() => insert(index)}
-                  className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-paper text-ink opacity-0 transition-opacity duration-150 group-hover/seam:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                  className={`${ACTION_CLASS} opacity-0 transition-opacity duration-150 group-hover/seam:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100`}
                 >
-                  <span aria-hidden="true" className="font-sans text-2xl leading-none font-medium">
+                  <span aria-hidden="true" className="text-2xl leading-none font-medium">
                     +
                   </span>
                 </button>

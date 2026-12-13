@@ -1,0 +1,125 @@
+/* /palette in the home page's look: a white strip on top, Parkinsans, print in ink or white.
+   --ink and --paper are set on the screen from src/lib/sheets.ts, as the home sets them on its stage. */
+
+.screen {
+  background: var(--paper);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- top strip, measured on the home's ---------- */
+
+.strip {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 clamp(20px, 2.2vw, 32px);
+  background: var(--paper);
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.name {
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 1.1875rem;
+  letter-spacing: -0.01em;
+}
+
+.stripLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: color-mix(in srgb, var(--ink) 28%, transparent);
+  transition: text-decoration-color 160ms linear;
+}
+.stripLink:hover { text-decoration-color: var(--ink); }
+
+.status {
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+/* the home's rows query: its strip is 56 px there */
+@media (max-width: 999px), (max-aspect-ratio: 1/1) {
+  .strip { height: 56px; }
+}
+
+/* phones: 14 px labels and a narrow gap */
+@media (max-width: 639px) {
+  .strip { padding: 0 16px; }
+  .links { gap: 4px; }
+  .name { font-size: 1rem; }
+  .stripLink,
+  .status { font-size: 0.875rem; }
+}
+
+/* Parkinsans sets wide: below 460 px the name, both links and "Copied #XXXXXX" no longer fit one line,
+   so the status takes a second line under the links rather than wrap inside itself. */
+@media (max-width: 459px) {
+  .strip {
+    flex-wrap: wrap;
+    align-content: center;
+    height: auto;
+    padding-block: 6px 12px;
+  }
+  .status { flex-basis: 100%; }
+}
+
+/* ---------- bands ---------- */
+
+/* Hex codes: heavy and large, horizontal on phones, vertical in side-by-side bands.
+   The size shrinks to fit its band (the li is a size container), never below 24 px.
+   Six Parkinsans figures run up to 3.8em. Side by side, the copy and remove buttons and their gaps (7rem) share
+   the band's length with them. */
+.hex {
+  --hex-ample: clamp(2.25rem, 1.5rem + 3vw, 4.5rem);
+  font-size: max(1.5rem, min(var(--hex-ample), calc(100cqh - 3.75rem), 22cqw));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+/* Phone bands too short to stack the hex over the buttons: the buttons go beside it (see .band-body). */
+@media (max-width: 47.99rem) {
+  @container (max-height: 6.5rem) {
+    .hex { font-size: max(1.5rem, min(var(--hex-ample), 80cqh, 22cqw)); }
+  }
+}
+
+@media (min-width: 48rem) {
+  .hex {
+    font-size: max(1.5rem, min(var(--hex-ample), 60cqw, calc((100cqh - 7rem) / 3.8)));
+    writing-mode: vertical-rl;
+    transform: rotate(180deg); /* reads bottom to top */
+  }
+}
+
+/* Round white buttons with ink glyphs. The button itself keeps the band's color, which its focus ring takes. */
+.action { background: var(--paper); }
+.action > * { color: var(--ink); }
+
+/* ---------- focus ---------- */
+
+.strip :focus-visible { outline-color: var(--ink); }
+/* a seam control spans two bands, so no band color fits: ink ring on a white rim, as on the home */
+.screen [data-seam] :focus-visible {
+  outline-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--paper);
+}

@@ -13,18 +13,18 @@ A person writes the issues; coding agents build them into pull requests; the per
 
 <table>
   <tr>
-    <td><img src="docs/images/desktop.png" alt="Desktop: five bands side by side, hex codes read bottom to top, bar along the bottom"></td>
+    <td><img src="docs/images/desktop.png" alt="Desktop: five bands side by side, hex codes read bottom to top, white strip along the top"></td>
     <td><img src="docs/images/mobile.png" alt="Phone: the same five bands stacked top to bottom with horizontal hex codes" width="220"></td>
   </tr>
 </table>
 
-Hover or focus a band to show two buttons under its hex code (beside it on short phone bands): copy (the bar confirms it) and remove (hidden at two bands). Touch screens always show them.
+Hover or focus a band to show two buttons under its hex code (beside it on short phone bands): copy (the strip confirms it) and remove (hidden at two bands). Touch screens always show them.
 
 `/palette?colors=FF0000-00FF00-0000FF` opens that palette (2 to 10 colors, six hex digits each); any other value opens the sample palette. The address follows every edit, so a bookmark or a reload gives back the palette on screen.
 
 `/` is the home page: five overlapping sheets of a showcase palette. Click a hex code to copy it, Next palette shows another, and Open the palette opens the palette on show at its address.
 
-The About link in the bar opens `/about`, a page that presents palette-lab and links back to the palette, carrying its colors there and back.
+The About link in the strip opens `/about`, a page that presents palette-lab and links back to the palette, carrying its colors there and back.
 
 ## Run it
 

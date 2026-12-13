@@ -4,6 +4,11 @@ import { paletteFromSearchParams, SAMPLE_PALETTE } from "@/lib/palette";
 import { SOURCE_URL } from "@/lib/site";
 import { PaletteScreen } from "./palette-screen";
 
+// next/font only runs inside the Next compiler.
+vi.mock("next/font/google", () => ({
+  Parkinsans: () => ({ className: "font-parkinsans", style: { fontFamily: "Parkinsans" } }),
+}));
+
 // Server rendering runs no effects and keeps no state. Running each effect at once, and keeping each useState value
 // by call order until the next test, lets these tests edit the palette and render the screen again.
 const state = vi.hoisted(() => ({ values: [] as unknown[], next: 0 }));
@@ -37,7 +42,7 @@ vi.mock("@/components/palette-view", () => ({
 function renderFooter(colors: readonly string[]): string {
   state.next = 0;
   const html = renderToStaticMarkup(<PaletteScreen colors={colors} />);
-  return html.slice(html.indexOf("<footer"));
+  return html.slice(html.indexOf("<header"));
 }
 
 // A history of one entry, the address as opened: pushState adds an entry, replaceState overwrites the current one.
@@ -68,9 +73,9 @@ afterEach(() => {
 describe("PaletteScreen bar", () => {
   it("links to the about page after the source code link", () => {
     const html = renderToStaticMarkup(<PaletteScreen colors={SAMPLE_PALETTE} />);
-    const footer = html.slice(html.indexOf("<footer"));
-    const source = footer.indexOf(`href="${SOURCE_URL}"`);
-    const about = footer.search(/<a [^>]*href="\/about"[^>]*>(<span[^>]*>)?About</);
+    const strip = html.slice(html.indexOf("<header"));
+    const source = strip.indexOf(`href="${SOURCE_URL}"`);
+    const about = strip.search(/<a [^>]*href="\/about"[^>]*>(<span[^>]*>)?About</);
     expect(source).toBeGreaterThan(-1);
     expect(about).toBeGreaterThan(source);
   });

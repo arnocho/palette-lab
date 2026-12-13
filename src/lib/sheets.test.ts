@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { contrastRatio, midpointColor, normalizeHex, readableTextColor } from "./color";
 import { insertMidpoint, SHOWCASE_PALETTES } from "./palette";
-import { HOME_INK, HOME_PALETTES, HOME_WHITE, homeView, letterColors, wordMayBeCovered } from "./sheets";
+import { HOME_INK, HOME_PALETTES, HOME_WHITE, homeView, letterColors, textOn, wordMayBeCovered } from "./sheets";
 
 const EVERY = HOME_PALETTES.map((_, i) => homeView(i));
 
@@ -82,5 +82,23 @@ describe("wordMayBeCovered", () => {
     }
     // Both cases occur in the eight palettes, so the rule is exercised either way.
     expect(both.size).toBe(2);
+  });
+});
+
+describe("textOn", () => {
+  it("reaches 3:1, the large-text floor, on any color", () => {
+    const steps = Array.from({ length: 16 }, (_, i) => (i * 17).toString(16).padStart(2, "0"));
+    let worst = Infinity;
+    for (const r of steps) {
+      for (const g of steps) {
+        for (const b of steps) {
+          const color = `#${r}${g}${b}`;
+          worst = Math.min(worst, contrastRatio(color, textOn(color)));
+        }
+      }
+    }
+    expect(worst).toBeGreaterThanOrEqual(3);
+    // Documented in DESIGN.md: the worst case is about 4.49:1.
+    expect(worst).toBeGreaterThan(4.4);
   });
 });

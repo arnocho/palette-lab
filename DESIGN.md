@@ -4,42 +4,45 @@ Direction: full screen. The palette is the product, so it takes the whole viewpo
 
 ## Tokens (`src/app/globals.css`)
 
+These, the type and the focus colors below hold on `/about`. `/` and `/palette` print in the home's ink and white
+instead (see Home page and Palette screen).
+
 | Token | Value | Use |
 |---|---|---|
 | `ink` | `#14181C` | Dark text on light colors, page background |
-| `paper` | `#F4F6F8` | Light text on dark colors, bar text |
-| `paper-muted` | `oklch(0.82 0.008 250)` | Secondary bar text |
-| `bar` | `oklch(0.2 0.01 250 / 0.92)` | The bottom bar |
-| `focus` | `oklch(0.86 0.17 95)` | Focus ring on the bar, 3 px |
+| `paper` | `#F4F6F8` | Light text on dark colors |
+| `paper-muted` | `oklch(0.82 0.008 250)` | Secondary text |
+| `focus` | `oklch(0.86 0.17 95)` | Focus ring off the bands, 3 px |
 
 No other color in the interface. The palette colors are the only color on screen.
 
 ## Type
 
-- Display: Anybody, variable, weight 800, width 60%. Used for hex codes only, set large with `clamp()`, shrinking to fit its band but never below 24 px. The home page uses Parkinsans instead (below).
-- Text: IBM Plex Sans 400, 500 and 600 for everything else. Body text never below 16 px; the bar uses 14 px labels.
+- Display: Anybody, variable, weight 800, width 60%. Used for hex codes only, set large with `clamp()`, shrinking to fit its band but never below 24 px. `/` and `/palette` use Parkinsans instead (below).
+- Text: IBM Plex Sans 400, 500 and 600 for everything else. Body text never below 16 px.
 
 ## Layout
 
 - Phones: bands stack top to bottom, hex codes horizontal.
 - From 768 px: bands sit side by side, hex codes rotated to read bottom to top.
-- The bar is 48 px high and sits at the bottom. It holds the name, a link to the source code and an About link on the left and status on the right.
+- The strip on `/palette` is described under Palette screen.
 
 ## Behaviour
 
-- Text on a band is `ink` or `paper`, whichever contrasts more (`readableTextColor`). That pair reaches at least
-  3:1 on any color, about 4.06:1 in the worst case, so only large text sits on a band (24 px, or 18.66 px bold).
-  Smaller text goes on the bar or on a solid `ink` or `paper` chip.
-- Focus ring: 3 px, 2 px offset. On a band it takes the band's text color, so it reaches 3:1 there; on the bar it
-  uses `focus`. On a seam control, which spans two bands, the ring is `ink` on a 2 px `paper` rim.
+- Text on a band is the dark or the light of a pair, whichever contrasts more (`readableTextColor`). With `ink` and
+  `paper` it reaches at least 3:1 on any color, about 4.06:1 in the worst case; with the home's ink and white, about
+  4.49:1. Either way only large text sits on a band (24 px, or 18.66 px bold). Smaller text goes on the strip or on a
+  solid chip.
+- Focus ring: 3 px, 2 px offset. On a band it takes the band's text color, so it reaches 3:1 there; off the bands
+  on `/about` it uses `focus`. On a seam control, which spans two bands, the ring is ink on a 2 px white rim.
 - Motion stays under 300 ms and stops under `prefers-reduced-motion`, except on the home page (below).
-- Between two bands a round `paper` "+" button inserts their midpoint, up to 10 bands. It shows on hover anywhere along its 44 px
+- Between two bands a round white "+" button inserts their midpoint, up to 10 bands. It shows on hover anywhere along its 44 px
   seam or on focus, and always on touch screens.
-- Under a band's hex code (beside it on phone bands under 6.5rem high), round `paper` copy and remove buttons, 44 px, fade in and rise over 150 ms on hover or focus, and are always
+- Under a band's hex code (beside it on phone bands under 6.5rem high), round white copy and remove buttons, 44 px, fade in and rise over 150 ms on hover or focus, and are always
   shown on touch screens. Remove is hidden at 2 bands.
 - Controls are at least 44 by 44 px.
 - The address always holds the palette on screen, in its one form: `/palette` for the sample, `/palette?colors=...`
-  otherwise. An edit replaces the history entry and never adds one. The bar's About link carries the colors, and
+  otherwise. An edit replaces the history entry and never adds one. The strip's About link carries the colors, and
   About's Open the palette brings them back.
 
 ## Text pages
@@ -64,7 +67,7 @@ rules are in `src/lib/sheets.ts`.
 
 - Light: a white ground and a white 60 px strip (56 px on rows) with the name on the left and About on the right.
   Parkinsans only, no other face. Text prints in ink `#08060C` or white, whichever contrasts more
-  (`readableTextColor` with that pair). The product's `ink`, `paper` and bar tokens are not used here.
+  (`readableTextColor` with that pair). The product's `ink` and `paper` tokens are not used here.
 - The sheets walk the eight `SHOWCASE_PALETTES` from `#FFD23F #FF7A1A #E83F6F #7B2CBF #2EC4B6` on. Next palette
   shows the next, and the count reads `n/8`.
 - Small text may sit on a sheet or an overlap: on all eight palettes it reaches 4.5:1 or more, measured in
@@ -80,7 +83,23 @@ rules are in `src/lib/sheets.ts`.
   or widens, and a palette change is instant.
 - The pill, Open the palette, is the one primary action. Buttons and the strip have a plain hover and the 3 px ring;
   on an overlap code the ring is ink on a 2 px white rim.
-- These lift the product-wide color, type, chrome and motion lines above on `/` only.
+- These lift the product-wide color, type, chrome and motion lines above on `/` only. The light ground, the face,
+  the ink and the strip also hold on `/palette` (below).
+
+## Palette screen
+
+`/palette`, where a person works on a palette, takes the home page's look. Built in `src/components/palette-screen.tsx`
+and `palette-view.tsx`, styled in `palette.module.css`; the face is loaded once for both pages in `parkinsans.ts`.
+
+- A white ground and a white strip on top, 60 px high (56 px below 1000 px or in portrait). On the left the name
+  (Parkinsans 700, 19 px), Source code and About; on the right the status: "Sample palette", or "Copied #XXXXXX" for
+  1.5 s. Links are 16 px, 600, ink with a light underline that darkens on hover. Below 640 px the name is 16 px and
+  the labels 14 px. Below 460 px the status takes a second line under the links; the strip then grows to fit.
+- Parkinsans only. Band text prints in ink `#08060C` or white (`textOn` in `src/lib/sheets.ts`). Hex codes are 700,
+  set as large as their band allows and never under 24 px, under the band rules above.
+- Copy, remove and "+" are round white buttons with ink glyphs.
+- Focus ring on the strip: 3 px ink, 2 px offset. On a band and on a seam, as above.
+- No motion beyond the 150 ms reveals and the strip links' 160 ms underline.
 
 ## Avoid
 
