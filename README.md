@@ -22,6 +22,8 @@ Hover or focus a band to show three buttons under its hex code (beside it on sho
 
 Generate in the strip, or Space, replaces every unlocked color with a new palette of the same size; the address follows.
 
+Undo and Redo in the strip, or Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z, step back and forth through up to 50 changes: generations, edits, added and removed colors, and locks. They last until a reload.
+
 The padlock under a color locks it, so Generate keeps it. Locks last until a reload.
 
 `/palette?colors=FF0000-00FF00-0000FF` opens that palette (2 to 10 colors, six hex digits each); any other value opens the sample palette. The address follows every edit, so a bookmark or a reload gives back the palette on screen.

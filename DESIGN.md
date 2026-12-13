@@ -80,11 +80,16 @@ styled in `palette.module.css`.
     strip, 700 at 1rem. The actions that follow it are plain text buttons, 600, 44 px high, 8 px apart. Each layout
     keeps room for three more actions and a third link, and for the longest status, "Copied Tailwind theme".
   - An action's ring runs onto the palette, so it is ink on a 2 px white rim, as on a seam.
-  - The status: "Sample palette", or for 1.5 s "Copied #XXXXXX", "Not a hex code", "New palette" or "All colors are
-    locked". A later message replaces an earlier one.
+  - The status: "Sample palette", or for 1.5 s "Copied #XXXXXX", "Not a hex code", "New palette", "All colors are
+    locked", "Undone" or "Redone". A later message replaces an earlier one.
 - Generate, or Space while nothing else has focus, gives every unlocked band the color at its place in a new palette
   of the same size, never the one on screen. A locked band keeps its color. With every band locked nothing changes
   and the status says "All colors are locked". On a button, a link or a field, Space keeps its own effect.
+- Undo and Redo follow Generate as text buttons. They step back and forth through the last 50 changes to the palette
+  and its locks: a generation, an edit, an added or removed band, a lock or an unlock. A change that leaves the
+  palette as it was is no step, and a new change empties Redo. With nothing to step a button shows at 40% ink, does
+  nothing and is announced as unavailable. Cmd+Z or Ctrl+Z undoes and Shift with either redoes, except in a text
+  field, which keeps its own undo. Nothing is kept after a reload.
 - Phones: bands stack top to bottom, hex codes horizontal. From 768 px: bands sit side by side, hex codes rotated to
   read bottom to top.
 - Band text prints in ink or white (`textOn` in `src/lib/sheets.ts`), at least about 4.49:1 on any color, but only

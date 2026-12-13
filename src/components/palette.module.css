@@ -101,6 +101,28 @@
   .primary:hover { background: color-mix(in srgb, var(--ink) 82%, var(--paper)); }
 }
 
+/* The actions after Generate: plain words, 44 px square at the least. With nothing to step they dim and do nothing. */
+.textAction {
+  appearance: none;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.textAction[aria-disabled="true"] {
+  color: color-mix(in srgb, var(--ink) 40%, var(--paper));
+  cursor: default;
+}
+
 /* One row: wide landscape, from the home's 1000 px, or a phone held sideways. */
 @media (min-width: 1000px) and (min-aspect-ratio: 1/1), (max-height: 499px) {
   .strip {
@@ -132,7 +154,8 @@
   .links { gap: 4px; }
   .stripLink,
   .status,
-  .primary { font-size: 0.875rem; }
+  .primary,
+  .textAction { font-size: 0.875rem; }
   .primary { padding: 0 16px; }
 }
 
