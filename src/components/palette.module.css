@@ -85,7 +85,8 @@
 
 /* Hex codes: heavy and large, horizontal on phones, vertical in side-by-side bands.
    The size shrinks to fit its band (the li is a size container), never below 24 px.
-   Six Parkinsans figures run about 3.6em, so a band's length allows 22 of its 100 container units. */
+   Six Parkinsans figures run up to 3.8em. Side by side, the copy and remove buttons and their gaps (7rem) share
+   the band's length with them. */
 .hex {
   --hex-ample: clamp(2.25rem, 1.5rem + 3vw, 4.5rem);
   font-size: max(1.5rem, min(var(--hex-ample), calc(100cqh - 3.75rem), 22cqw));
@@ -104,7 +105,7 @@
 
 @media (min-width: 48rem) {
   .hex {
-    font-size: max(1.5rem, min(var(--hex-ample), 60cqw, 22cqh));
+    font-size: max(1.5rem, min(var(--hex-ample), 60cqw, calc((100cqh - 7rem) / 3.8)));
     writing-mode: vertical-rl;
     transform: rotate(180deg); /* reads bottom to top */
   }
