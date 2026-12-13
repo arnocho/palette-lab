@@ -45,6 +45,7 @@ CI runs the same four on every pull request.
 ## Where things are
 
 - `src/lib/color.ts`: contrast math (WCAG 2.2), the text color picked for each band, and conversion to and from OKLCH.
+- `src/lib/harmony.ts`: `generatePalette`, the rule for a new palette from a seed (harmony scheme, even lightness).
 - `src/lib/export.ts`: the palette as CSS variables, a Tailwind theme and JSON design tokens.
 - `src/components/palette-view.tsx`: the full-screen bands.
 - `src/app/page.tsx`: the home page.
