@@ -1,5 +1,5 @@
-import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { prerender } from "react-dom/static";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { normalizeHex } from "@/lib/color";
 import { SAMPLE_PALETTE } from "@/lib/palette";
 import { HOME_WHITE, sheetsOf } from "@/lib/sheets";
@@ -11,6 +11,15 @@ vi.mock("next/font/google", () => ({
   Parkinsans: () => ({ className: "font-parkinsans", style: { fontFamily: "Parkinsans" } }),
 }));
 
+async function renderPage(searchParams: Record<string, string>): Promise<string> {
+  const { prelude } = await prerender(
+    <AboutPage params={Promise.resolve({})} searchParams={Promise.resolve(searchParams)} />,
+  );
+  return new Response(prelude).text();
+}
+
+const SAMPLE_HEXES = SAMPLE_PALETTE.map((raw) => `>${normalizeHex(raw)}<`);
+
 function text(html: string): string {
   return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -21,7 +30,10 @@ function colorsOf(html: string, pattern: RegExp): string[] {
 }
 
 describe("About page", () => {
-  const html = renderToStaticMarkup(<AboutPage />);
+  let html = "";
+  beforeAll(async () => {
+    html = await renderPage({});
+  });
   const { sheets } = sheetsOf(SAMPLE_PALETTE);
 
   /** Where each marker first appears, failing the test when one is missing. */
@@ -37,7 +49,7 @@ describe("About page", () => {
     const at = positions([
       "<h1",
       'aria-label="Sample palette"',
-      ...SAMPLE_PALETTE.map((raw) => `>${normalizeHex(raw)}<`),
+      ...SAMPLE_HEXES,
       "Copy a hex code",
       "Add a color between two bands",
       "Remove a band",
@@ -92,6 +104,20 @@ describe("About page", () => {
         "palette-lab is the test bench of a software factory. Source code",
       ].join(" "),
     );
+  });
+
+  it.each([
+    [{ colors: "ff0000-00ff00" }, "/palette?colors=FF0000-00FF00"],
+    [{ colors: "zzz" }, "/palette"],
+    [{}, "/palette"],
+  ])("with %o, keeps the sample picture and opens %s", async (params, address) => {
+    const page = await renderPage(params);
+    for (const hex of SAMPLE_HEXES) {
+      expect(page).toContain(hex);
+    }
+    expect(page).not.toContain(">#FF0000<");
+    const open = page.match(/<a [^>]*href="([^"]*)"[^>]*>Open the palette</g) ?? [];
+    expect(open).toEqual([expect.stringContaining(`href="${address}"`)]);
   });
 
   it("has its own title and description", () => {

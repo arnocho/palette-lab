@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import type { Vars } from "@/components/home-sheets";
 import { parkinsans } from "@/components/parkinsans";
 import { SiteStrip } from "@/components/site-strip";
-import { SAMPLE_PALETTE } from "@/lib/palette";
+import { paletteAddress, paletteFromSearchParams, SAMPLE_PALETTE } from "@/lib/palette";
 import { HOME_INK, HOME_WHITE, sheetsOf } from "@/lib/sheets";
 import { SOURCE_URL } from "@/lib/site";
 import styles from "./about.module.css";
@@ -23,8 +24,11 @@ const COLORS: Vars = { "--ink": HOME_INK, "--paper": HOME_WHITE };
 const { sheets } = sheetsOf(SAMPLE_PALETTE);
 const n = (k: number) => styles[`n${k + 1}`];
 
-/** A page that presents palette-lab in the home page's look, with the sample palette as overlapping sheets. */
-export default function AboutPage() {
+/**
+ * A page that presents palette-lab in the home page's look, with the sample palette as overlapping sheets, and sends
+ * the visitor to the palette the address carries: the one they came from.
+ */
+export default function AboutPage({ searchParams }: PageProps<"/about">) {
   return (
     <div className={`${styles.page} ${parkinsans.className}`} style={COLORS}>
       <SiteStrip link={{ href: "/", label: "Home" }} />
@@ -74,9 +78,11 @@ export default function AboutPage() {
             <li>Add a color between two bands with the + button where they meet.</li>
             <li>Remove a band with the × button under its hex code.</li>
           </ul>
-          <Link href="/palette" className={styles.pill}>
-            Open the palette
-          </Link>
+          {/* With Cache Components, searchParams may only be awaited under Suspense. The fallback is the same block,
+              so nothing moves when the address arrives. */}
+          <Suspense fallback={<OpenPalette href="/palette" />}>
+            <AddressedOpenPalette searchParams={searchParams} />
+          </Suspense>
           <p className={styles.foot}>
             palette-lab is the test bench of a software factory.{" "}
             <a href={SOURCE_URL} className={styles.textLink}>
@@ -86,5 +92,17 @@ export default function AboutPage() {
         </section>
       </main>
     </div>
+  );
+}
+
+async function AddressedOpenPalette({ searchParams }: Pick<PageProps<"/about">, "searchParams">) {
+  return <OpenPalette href={paletteAddress(paletteFromSearchParams(await searchParams))} />;
+}
+
+function OpenPalette({ href }: { href: string }) {
+  return (
+    <Link href={href} className={styles.pill}>
+      Open the palette
+    </Link>
   );
 }

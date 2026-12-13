@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { colorsWithContrast, contrastRatio, INK, midpointColor, normalizeHex, PAPER, readableTextColor, relativeLuminance } from "./color";
+import {
+  colorsWithContrast,
+  contrastRatio,
+  hexToOklch,
+  INK,
+  midpointColor,
+  normalizeHex,
+  oklchToHex,
+  PAPER,
+  readableTextColor,
+  relativeLuminance,
+  rgbChannels,
+} from "./color";
+import { SAMPLE_PALETTE } from "./palette";
 
 describe("normalizeHex", () => {
   it("adds the hash and upper-cases", () => {
@@ -11,6 +24,17 @@ describe("normalizeHex", () => {
     expect(() => normalizeHex("#fff")).toThrow();
     expect(() => normalizeHex("#12345G")).toThrow();
     expect(() => normalizeHex("")).toThrow();
+  });
+});
+
+describe("rgbChannels", () => {
+  it("returns red, green and blue from 0 to 255", () => {
+    expect(rgbChannels("#243b4a")).toEqual([36, 59, 74]);
+    expect(rgbChannels("FF0080")).toEqual([255, 0, 128]);
+  });
+
+  it("rejects an invalid color", () => {
+    expect(() => rgbChannels("abc")).toThrow();
   });
 });
 
@@ -108,5 +132,61 @@ describe("colorsWithContrast", () => {
 
   it("rejects an invalid color", () => {
     expect(() => colorsWithContrast(["#fff"], INK, 3)).toThrow();
+  });
+});
+
+describe("hexToOklch", () => {
+  it.each([
+    ["#FF0000", 0.628, 0.2577, 29.23],
+    ["#00FF00", 0.8664, 0.2948, 142.5],
+    ["#0000FF", 0.452, 0.3132, 264.05],
+    ["#243B4A", 0.3401, 0.0391, 238.08],
+    ["#E98A5B", 0.725, 0.1318, 46.29],
+  ])("converts %s to L %f, C %f, H %f", (hex, l, c, h) => {
+    const oklch = hexToOklch(hex);
+    expect(Math.abs(oklch.l - l)).toBeLessThanOrEqual(0.001);
+    expect(Math.abs(oklch.c - c)).toBeLessThanOrEqual(0.001);
+    expect(Math.abs(oklch.h - h)).toBeLessThanOrEqual(0.1);
+  });
+
+  it("gives a gray chroma 0 and hue 0", () => {
+    expect(hexToOklch("#FFFFFF")).toEqual({ l: expect.closeTo(1, 6), c: 0, h: 0 });
+    expect(hexToOklch("#000000")).toEqual({ l: 0, c: 0, h: 0 });
+    const gray = hexToOklch("#808080");
+    expect(Math.abs(gray.l - 0.6)).toBeLessThanOrEqual(0.001);
+    expect(gray.c).toBe(0);
+    expect(gray.h).toBe(0);
+  });
+
+  it("accepts input without a hash and rejects an invalid color", () => {
+    expect(hexToOklch("e98a5b")).toEqual(hexToOklch("#E98A5B"));
+    expect(() => hexToOklch("#12345")).toThrow();
+  });
+});
+
+describe("oklchToHex", () => {
+  const corners = ["#000000", "#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FFFFFF"];
+
+  it.each([...SAMPLE_PALETTE, ...corners])("returns %s from its own OKLCH", (hex) => {
+    expect(oklchToHex(hexToOklch(hex))).toBe(hex);
+  });
+
+  it("rounds each channel to the nearest level, in upper case", () => {
+    expect(oklchToHex({ l: 0.6, c: 0, h: 0 })).toBe("#808080");
+    expect(oklchToHex({ l: 0.725, c: 0.1318, h: 46.29 })).toBe("#E98A5B");
+  });
+
+  it("wraps a hue outside 0 to 360", () => {
+    expect(oklchToHex({ l: 0.6, c: 0.1, h: -30 })).toBe(oklchToHex({ l: 0.6, c: 0.1, h: 330 }));
+    expect(oklchToHex({ l: 0.6, c: 0.1, h: 360 })).toBe(oklchToHex({ l: 0.6, c: 0.1, h: 0 }));
+  });
+
+  it("brings a color outside sRGB back in, keeping lightness and hue", () => {
+    const hex = oklchToHex({ l: 0.7, c: 0.4, h: 150 });
+    expect(hex).toMatch(/^#[0-9A-F]{6}$/);
+    const back = hexToOklch(hex);
+    expect(Math.abs(back.l - 0.7)).toBeLessThanOrEqual(0.02);
+    expect(Math.abs(back.h - 150)).toBeLessThanOrEqual(2);
+    expect(back.c).toBeLessThan(0.4);
   });
 });

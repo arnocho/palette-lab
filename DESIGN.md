@@ -29,8 +29,8 @@ the rules under "Palette screen (`/palette`), until restyled".
 
 ## Home page (`/`)
 
-`/` presents palette-lab: five sheets of a showcase palette fill the screen. Its one action, Open the palette, leads
-to `/palette`. Built in `src/components/home-sheets.tsx`.
+`/` presents palette-lab: five sheets of a showcase palette fill the screen. Its one action, Open the palette, opens
+the palette on show at its address (`paletteAddress`). Built in `src/components/home-sheets.tsx`.
 
 - The sheets walk the eight `SHOWCASE_PALETTES` from `#FFD23F #FF7A1A #E83F6F #7B2CBF #2EC4B6` on. Next palette
   shows the next, and the count reads `n/8`.
@@ -56,7 +56,8 @@ to `/palette`. Built in `src/components/home-sheets.tsx`.
   or reach. Wide and landscape: five leaning columns, `min(28rem, 60svh)` high. Below 1000 px or in portrait: five
   rows 64 px apart that overlap by 16 px. Each sheet prints its hex code, 15 px bold (14 px on rows), in the part no
   neighbour covers.
-- The pill, Open the palette, is its one primary action.
+- The pill, Open the palette, is its one primary action. It opens the palette the address carries, the one the
+  visitor came from.
 - It exports its own title and description.
 
 ## Palette screen (`/palette`), until restyled
@@ -96,6 +97,9 @@ to `/palette`. Built in `src/components/home-sheets.tsx`.
   seam or on focus, and always on touch screens.
 - Under a band's hex code (beside it on phone bands under 6.5rem high), round `paper` copy and remove buttons, 44 px, fade in and rise over 150 ms on hover or focus, and are always
   shown on touch screens. Remove is hidden at 2 bands.
+- The address always holds the palette on screen, in its one form: `/palette` for the sample, `/palette?colors=...`
+  otherwise. An edit replaces the history entry and never adds one. The bar's About link carries the colors, and
+  About's Open the palette brings them back.
 
 ## Avoid
 
