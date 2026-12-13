@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { SAMPLE_PALETTE } from "@/lib/palette";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { paletteFromSearchParams, SAMPLE_PALETTE } from "@/lib/palette";
 import { SOURCE_URL } from "@/lib/site";
-import { PaletteScreen } from "./palette-screen";
+import { PaletteScreen, replaceAddress } from "./palette-screen";
 
 describe("PaletteScreen bar", () => {
   it("links to the about page after the source code link", () => {
@@ -21,5 +21,42 @@ describe("PaletteScreen bar", () => {
     };
     expect(footer(SAMPLE_PALETTE)).toContain("Sample palette");
     expect(footer(["#FF0000", "#00FF00"])).not.toContain("Sample palette");
+  });
+});
+
+describe("replaceAddress", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // A history of one entry, the address as opened: pushState adds an entry, replaceState overwrites the current one.
+  function openAt(address: string, hash = "") {
+    const entries = [address];
+    vi.stubGlobal("window", {
+      location: { hash },
+      history: {
+        pushState: (_: unknown, __: string, url: string) => entries.push(url),
+        replaceState: (_: unknown, __: string, url: string) => {
+          entries[entries.length - 1] = url;
+        },
+      },
+    });
+    return entries;
+  }
+
+  it.each([
+    [{ colors: "ff0000-00ff00", x: "1" }, "/palette?colors=FF0000-00FF00"],
+    [{ colors: "zzz" }, "/palette"],
+    [{ colors: "243b4a-47726a-d9c27e-e98a5b-b8d4e3" }, "/palette"],
+  ])("rewrites the address opened with %o to %s without a new history entry", (params, address) => {
+    const entries = openAt("/palette?opened");
+    replaceAddress(paletteFromSearchParams(params));
+    expect(entries).toEqual([address]);
+  });
+
+  it("keeps the hash", () => {
+    const entries = openAt("/palette?opened", "#top");
+    replaceAddress(["#FF0000", "#00FF00"]);
+    expect(entries).toEqual(["/palette?colors=FF0000-00FF00#top"]);
   });
 });
