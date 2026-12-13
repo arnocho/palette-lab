@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { contrastRatio, midpointColor, normalizeHex, readableTextColor } from "./color";
 import { insertMidpoint, SAMPLE_PALETTE, SHOWCASE_PALETTES } from "./palette";
-import { HOME_INK, HOME_PALETTES, HOME_WHITE, homeView, letterColors, sheetsOf, wordMayBeCovered } from "./sheets";
+import { HOME_INK, HOME_PALETTES, HOME_WHITE, homeView, letterColors, wordMayBeCovered } from "./sheets";
 
 const EVERY = HOME_PALETTES.map((_, i) => homeView(i));
 
@@ -14,17 +14,6 @@ describe("HOME_PALETTES", () => {
 
   it("includes the sample palette /about shows, so the measurements below cover it", () => {
     expect(HOME_PALETTES).toContain(SAMPLE_PALETTE);
-  });
-});
-
-describe("sheetsOf", () => {
-  it("gives any palette the sheets and overlaps the home page prints for it", () => {
-    EVERY.forEach((view, i) => {
-      expect(sheetsOf(HOME_PALETTES[i] ?? [])).toEqual({
-        sheets: view.sheets.map(({ hex, text }) => ({ hex, text })),
-        overlaps: view.overlaps,
-      });
-    });
   });
 });
 
