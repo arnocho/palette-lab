@@ -5,8 +5,7 @@
 .stage {
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* sheet geometry, wide screens: five columns */
-  --head: 60px;
+  /* sheet geometry, wide screens: five columns, below the strip's --head (globals.css) */
   --x1: -7.64cqw; --w1: 26.53cqw; --t1: calc(var(--head) + 3.4cqh); --r1: -2deg;
   --x2: 15.69cqw; --w2: 17.78cqw; --t2: calc(var(--head) + 8.6cqh); --r2: 1.5deg;
   --x3: 30.28cqw; --w3: 27.5cqw;  --t3: calc(var(--head) + 1.2cqh); --r3: -1.1deg;
@@ -99,41 +98,13 @@
   rotate: calc(var(--r) * -1);
 }
 
-/* ---------- top strip ---------- */
+/* ---------- top strip (site-strip.tsx), laid over the sheets ---------- */
 
 .bar {
   position: absolute;
   z-index: 5;
   inset: 0 0 auto 0;
-  height: var(--head);
-  padding: 0 calc(clamp(20px, 2.2cqw, 32px) + var(--spare, 0px)) 0 clamp(20px, 2.2cqw, 32px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--paper);
 }
-
-.name {
-  font-weight: 700;
-  font-size: 1.1875rem;
-  letter-spacing: -0.01em;
-}
-
-.barLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 4px;
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 1rem;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-  text-decoration-color: color-mix(in srgb, var(--ink) 28%, transparent);
-  transition: text-decoration-color 160ms linear;
-}
-.barLink:hover { text-decoration-color: var(--ink); }
 
 /* ---------- print on the sheets ---------- */
 
@@ -294,7 +265,6 @@
   outline-offset: 3px;
 }
 .solid:focus-visible { outline-color: var(--on); }
-.bar :focus-visible { outline-color: var(--ink); }
 /* an overlap code spans two sheets, so no sheet's text color fits: ink ring on a white rim */
 .stage .mid:focus-visible {
   outline-color: var(--ink);
@@ -351,7 +321,6 @@
 @media (max-width: 999px), (max-aspect-ratio: 1/1) {
   .stage {
     --rows: 1;
-    --head: 56px;
     --top: 76px;
     --lead-room: 236px;
     --pitch: calc((100cqh - var(--top) - var(--lead-room)) / 4.6);
