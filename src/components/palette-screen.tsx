@@ -13,11 +13,6 @@ type PaletteScreenProps = {
   colors: readonly string[];
 };
 
-/** Puts the address in its one form for `colors`, keeping the hash. replaceState adds no history entry, and Next keeps its router in step with it. */
-export function replaceAddress(colors: readonly string[]): void {
-  window.history.replaceState(null, "", paletteAddress(colors) + window.location.hash);
-}
-
 /**
  * The whole screen: the palette and the bottom bar, which links to the source and the about page and reports what
  * was copied. On load it puts the address in its one form for `colors`, without adding a history entry.
@@ -29,8 +24,10 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // The address follows the palette it opened with, not later edits.
-  useEffect(() => replaceAddress(colors), [colors]);
+  // The address follows the palette it opened with, not later edits. Next keeps its router in step with replaceState.
+  useEffect(() => {
+    window.history.replaceState(null, "", paletteAddress(colors) + window.location.hash);
+  }, [colors]);
 
   function insert(index: number) {
     setPalette((current) => insertMidpoint(current, index));
