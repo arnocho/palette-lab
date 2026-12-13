@@ -13,4 +13,13 @@ describe("PaletteScreen bar", () => {
     expect(source).toBeGreaterThan(-1);
     expect(about).toBeGreaterThan(source);
   });
+
+  it("says Sample palette only while the palette is the sample", () => {
+    const footer = (colors: readonly string[]) => {
+      const html = renderToStaticMarkup(<PaletteScreen colors={colors} />);
+      return html.slice(html.indexOf("<footer"));
+    };
+    expect(footer(SAMPLE_PALETTE)).toContain("Sample palette");
+    expect(footer(["#FF0000", "#00FF00"])).not.toContain("Sample palette");
+  });
 });

@@ -4,8 +4,11 @@ import {
   canInsert,
   canRemove,
   insertMidpoint,
+  isSamplePalette,
   MAX_BANDS,
   MIN_BANDS,
+  paletteAddress,
+  paletteFromSearchParams,
   removeAt,
   SAMPLE_PALETTE,
   SHOWCASE_PALETTES,
@@ -80,5 +83,63 @@ describe("SHOWCASE_PALETTES", () => {
 
   it("gives the home headline at least eight colors that reach 3:1 on ink", () => {
     expect(colorsWithContrast(SHOWCASE_PALETTES.flat(), INK, 3).length).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe("paletteFromSearchParams", () => {
+  it("gives the sample palette when there is no colors parameter", () => {
+    expect(paletteFromSearchParams({})).toBe(SAMPLE_PALETTE);
+  });
+
+  it("reads the colors in band order, in upper case", () => {
+    expect(paletteFromSearchParams({ colors: "FF0000-00FF00-0000FF" })).toEqual(["#FF0000", "#00FF00", "#0000FF"]);
+    expect(paletteFromSearchParams({ colors: "ff0000-00ff00" })).toEqual(["#FF0000", "#00FF00"]);
+  });
+
+  it("accepts MAX_BANDS colors", () => {
+    const colors = Array(MAX_BANDS).fill("abcdef").join("-");
+    expect(paletteFromSearchParams({ colors })).toEqual(Array(MAX_BANDS).fill("#ABCDEF"));
+  });
+
+  it.each([
+    ["one color", "FF0000"],
+    ["eleven colors", Array(MAX_BANDS + 1).fill("FF0000").join("-")],
+    ["five digits", "FF000-00FF00"],
+    ["a non-hex digit", "GG0000-00FF00"],
+    ["a hash", "#FF0000-00FF00"],
+    ["a trailing hyphen", "FF0000-00FF00-"],
+    ["an empty part", "FF0000--00FF00"],
+    ["an empty value", ""],
+    ["a leading space", " FF0000-00FF00"],
+  ])("gives the sample palette for %s", (_, colors) => {
+    expect(paletteFromSearchParams({ colors })).toBe(SAMPLE_PALETTE);
+  });
+
+  it("reads only the first colors parameter", () => {
+    expect(paletteFromSearchParams({ colors: ["ff0000-00ff00", "zzz"] })).toEqual(["#FF0000", "#00FF00"]);
+    expect(paletteFromSearchParams({ colors: ["zzz", "ff0000-00ff00"] })).toBe(SAMPLE_PALETTE);
+  });
+});
+
+describe("isSamplePalette", () => {
+  it("is true for the sample palette in any case", () => {
+    expect(isSamplePalette(SAMPLE_PALETTE)).toBe(true);
+    expect(isSamplePalette(SAMPLE_PALETTE.map((c) => c.toLowerCase()))).toBe(true);
+  });
+
+  it("is false once a band is removed or moved", () => {
+    expect(isSamplePalette(SAMPLE_PALETTE.slice(1))).toBe(false);
+    expect(isSamplePalette([...SAMPLE_PALETTE].reverse())).toBe(false);
+  });
+});
+
+describe("paletteAddress", () => {
+  it("is /palette for the sample palette", () => {
+    expect(paletteAddress(SAMPLE_PALETTE)).toBe("/palette");
+    expect(paletteAddress(SAMPLE_PALETTE.map((c) => c.toLowerCase()))).toBe("/palette");
+  });
+
+  it("spells out any other palette in upper case", () => {
+    expect(paletteAddress(["#ff0000", "#00ff00"])).toBe("/palette?colors=FF0000-00FF00");
   });
 });
