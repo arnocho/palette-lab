@@ -69,6 +69,13 @@ describe("ShadesView", () => {
     expect(marked.map((b) => b.getAttribute("aria-label"))).toEqual([`Copy shade ${step}, ${color}, base`]);
   });
 
+  it("prints each shade in ink or white, whichever reads on it", () => {
+    mount();
+    // 50 of #47726A is #D8FFF7, light; 950 is #00201C, dark.
+    expect(shades()[0]?.style.color).toBe("rgb(8, 6, 12)");
+    expect(shades()[10]?.style.color).toBe("rgb(255, 255, 255)");
+  });
+
   it("hands a clicked shade's code to onCopy", () => {
     const { onCopy } = mount();
     act(() => shades()[0]?.click());
