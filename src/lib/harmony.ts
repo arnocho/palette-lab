@@ -1,4 +1,4 @@
-import { oklchToHex } from "@/lib/color";
+import { normalizeHex, oklchToHex } from "@/lib/color";
 import { MAX_BANDS, MIN_BANDS } from "@/lib/palette";
 
 // Each scheme places hues within `spread` degrees of the base hue plus one of its `centers`.
@@ -52,4 +52,17 @@ export function generatePalette(count: number, seed: number): string[] {
     const c = 0.05 + rand() * 0.1;
     return oklchToHex({ l, c, h });
   });
+}
+
+/**
+ * A palette of the same size, never the one given, from the seeds `nextSeed` hands out. Different seeds give
+ * different palettes, so a repeat needs the same seed again and the loop ends on the next one.
+ */
+export function generateNewPalette(current: readonly string[], nextSeed: () => number): string[] {
+  const shown = current.map(normalizeHex).join();
+  let palette: string[];
+  do {
+    palette = generatePalette(current.length, nextSeed());
+  } while (palette.join() === shown);
+  return palette;
 }

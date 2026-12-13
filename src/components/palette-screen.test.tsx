@@ -1,3 +1,4 @@
+import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { paletteFromSearchParams, SAMPLE_PALETTE } from "@/lib/palette";
@@ -63,10 +64,21 @@ function renderFooter(colors: readonly string[]): string {
   return html.slice(html.indexOf("<header"));
 }
 
+// The page, as the target of a key pressed while nothing else has focus.
+const page = vi.hoisted(() => ({ body: { tag: "body" }, documentElement: { tag: "html" } }));
+
+// The screen's keydown listener, from the last render: each render subscribes again.
+let onKeyDown: (event: KeyboardEvent) => void = () => {};
+
 // A history of one entry, the address as opened: pushState adds an entry, replaceState overwrites the current one.
 function openAt(address: string, hash = "") {
   const entries = [address];
+  vi.stubGlobal("document", page);
   vi.stubGlobal("window", {
+    addEventListener: (type: string, listener: (event: KeyboardEvent) => void) => {
+      if (type === "keydown") onKeyDown = listener;
+    },
+    removeEventListener: () => {},
     location: { hash },
     history: {
       pushState: (_: unknown, __: string, url: string) => entries.push(url),
@@ -156,6 +168,125 @@ describe("PaletteScreen address", () => {
     expect(entries).toEqual(["/palette"]);
     expect(footer).toContain('href="/about"');
     expect(footer).toContain("Sample palette");
+  });
+});
+
+/** Presses a key on the given target and says whether the screen kept the browser's own effect from running. */
+function press(target: unknown, init: Partial<KeyboardEvent> = {}): boolean {
+  let prevented = false;
+  onKeyDown({
+    key: " ",
+    repeat: false,
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    target,
+    preventDefault: () => {
+      prevented = true;
+    },
+    ...init,
+  } as KeyboardEvent);
+  return prevented;
+}
+
+type ButtonProps = { children?: ReactNode; onClick?: () => void };
+
+/** The screen's Generate button, from a render of the screen's own element tree with the mocked hooks above. */
+function generateButton(colors: readonly string[]): ButtonProps {
+  state.next = 0;
+  const find = (node: ReactNode): ButtonProps | undefined => {
+    if (Array.isArray(node)) return node.map(find).find(Boolean);
+    if (!isValidElement(node)) return undefined;
+    const props = (node as ReactElement<ButtonProps>).props;
+    return node.type === "button" && props.children === "Generate" ? props : find(props.children);
+  };
+  const button = find(PaletteScreen({ colors }));
+  if (!button) throw new Error("No Generate button");
+  return button;
+}
+
+function colorsIn(address: string | undefined): string[] {
+  return new URLSearchParams(address?.split("?")[1]).get("colors")?.split("-") ?? [];
+}
+
+describe("PaletteScreen Generate", () => {
+  const opened = ["#FF0000", "#00FF00", "#0000FF"];
+
+  it("shows Generate as a button after the status", () => {
+    const strip = renderFooter(opened);
+    const generate = strip.search(/<button type="button"[^>]*>Generate<\/button>/);
+    expect(generate).toBeGreaterThan(strip.indexOf('role="status"'));
+  });
+
+  it("replaces every color on a click on Generate, keeps the count and says New palette", () => {
+    const entries = openAt("/palette?opened");
+    generateButton(opened).onClick?.();
+    const strip = renderFooter(opened);
+    const colors = colorsIn(entries[0]);
+    expect(colors).toHaveLength(opened.length);
+    expect(colors).not.toEqual(["FF0000", "00FF00", "0000FF"]);
+    expect(strip).toContain("New palette");
+  });
+
+  it.each([
+    ["the body", page.body],
+    ["the page", page.documentElement],
+  ])("replaces every color on Space when %s has focus, keeps the count and says New palette", (_, target) => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    expect(press(target)).toBe(true);
+    const strip = renderFooter(opened);
+    const colors = colorsIn(entries[0]);
+    expect(entries).toHaveLength(1);
+    expect(colors).toHaveLength(opened.length);
+    expect(colors).not.toEqual(["FF0000", "00FF00", "0000FF"]);
+    expect(strip).toContain(`href="/about?colors=${colors.join("-")}"`);
+    expect(strip).toContain("New palette");
+  });
+
+  it.each([
+    ["a button", { tag: "button" }, {}],
+    ["a link", { tag: "a" }, {}],
+    ["a text field", { tag: "input" }, {}],
+    ["a held key", page.body, { repeat: true }],
+    ["Ctrl", page.body, { ctrlKey: true }],
+    ["Meta", page.body, { metaKey: true }],
+    ["Alt", page.body, { altKey: true }],
+    ["another key", page.body, { key: "Enter" }],
+  ])("leaves Space alone on %s", (_, target, init) => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    expect(press(target, init)).toBe(false);
+    expect(renderFooter(opened)).not.toContain("New palette");
+    expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
+  });
+
+  it("says New palette for 1.5 seconds", () => {
+    vi.useFakeTimers();
+    renderFooter(opened);
+    press(page.body);
+    expect(renderFooter(opened)).toContain("New palette");
+    vi.advanceTimersByTime(1499);
+    expect(renderFooter(opened)).toContain("New palette");
+    vi.advanceTimersByTime(1);
+    expect(renderFooter(opened)).not.toContain("New palette");
+  });
+
+  it("replaces a copy confirmation with New palette for a full 1.5 seconds", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("navigator", { clipboard: { writeText: async () => {} } });
+    renderFooter(opened);
+    await view.onCopy("#FF0000");
+    expect(renderFooter(opened)).toContain("Copied #FF0000");
+    vi.advanceTimersByTime(1000);
+    press(page.body);
+    const strip = renderFooter(opened);
+    expect(strip).toContain("New palette");
+    expect(strip).not.toContain("Copied");
+    vi.advanceTimersByTime(1000);
+    expect(renderFooter(opened)).toContain("New palette");
+    vi.advanceTimersByTime(500);
+    expect(renderFooter(opened)).not.toContain("New palette");
   });
 });
 

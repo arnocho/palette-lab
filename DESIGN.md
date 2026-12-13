@@ -68,10 +68,22 @@ the palette on show at its address (`paletteAddress`). Built in `src/components/
 `/palette`, where a person works on a palette. Built in `src/components/palette-screen.tsx` and `palette-view.tsx`,
 styled in `palette.module.css`.
 
-- The strip on top: on the left the name (Parkinsans 700, 19 px), Source code and About; on the right the status:
-  "Sample palette", or "Copied #XXXXXX" or "Not a hex code" for 1.5 s, the newer replacing the older. Below 640 px
-  the name is 16 px and the labels 14 px. Below 460 px the status takes a second line under the links; the strip
-  then grows to fit. Its focus ring is 3 px ink with a 2 px offset.
+- The strip on top holds the name (Parkinsans 700, 19 px), the links (Source code, About), the status and the
+  actions. Its focus ring is 3 px ink with a 2 px offset.
+  - One row, from 1000 px wide in landscape: 60 px high, or 56 px on a phone held sideways (under 500 px high).
+    The name and the links on the left, the status at the right of the free space, then the actions at the right end.
+  - Two rows of 48 px everywhere else: the name and the links on the left of the top row and the status on its
+    right; the actions, right-aligned, on the row next to the palette.
+  - Under 640 px wide or 500 px high, the name and Source code are left out: About has both. Under 640 px the labels
+    and the actions are 14 px.
+  - Actions are words. Generate is the one primary action: the pill in ink with white text, 44 px high to fit the
+    strip, 700 at 1rem. The actions that follow it are plain text buttons, 600, 44 px high, 8 px apart. Each layout
+    keeps room for three more actions and a third link, and for the longest status, "Copied Tailwind theme".
+  - An action's ring runs onto the palette, so it is ink on a 2 px white rim, as on a seam.
+  - The status: "Sample palette", or for 1.5 s "Copied #XXXXXX", "Not a hex code" or "New palette". A later message
+    replaces an earlier one.
+- Generate, or Space while nothing else has focus, replaces every color with a new palette of the same size, never
+  the one on screen. On a button, a link or a field, Space keeps its own effect.
 - Phones: bands stack top to bottom, hex codes horizontal. From 768 px: bands sit side by side, hex codes rotated to
   read bottom to top.
 - Band text prints in ink or white (`textOn` in `src/lib/sheets.ts`), at least about 4.49:1 on any color, but only
@@ -83,11 +95,14 @@ styled in `palette.module.css`.
 - On a band the focus ring takes the band's text color, 3 px with a 2 px offset; on a seam control, which spans two
   bands, it is ink on a 2 px white rim.
 - Between two bands a round white "+" button with an ink glyph inserts their midpoint, up to 10 bands. It shows on
-  hover anywhere along its 44 px seam or on focus, and always on touch screens.
+  hover anywhere along its 44 px seam or on focus, and always on touch screens. On stacked bands it sits at the right
+  end of its seam, 8 px in; short phone bands, with the buttons beside the hex code, keep 52 px clear at their right
+  end for it.
 - Under a band's hex code (beside it on phone bands under 6.5rem high), round white copy and remove buttons with ink
   glyphs, 44 px, fade in and rise over 150 ms on hover or focus, and are always shown on touch screens. Remove is
   hidden at 2 bands.
-- No motion beyond the 150 ms reveals and the strip links' 160 ms underline.
+- No motion beyond the 150 ms reveals, the strip links' 160 ms underline and Generate's 160 ms hover. New colors
+  show at once.
 - The address always holds the palette on screen, in its one form: `/palette` for the sample, `/palette?colors=...`
   otherwise. An edit replaces the history entry and never adds one. The strip's About link carries the colors, and
   About's Open the palette brings them back.

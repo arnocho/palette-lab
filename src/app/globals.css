@@ -56,6 +56,8 @@ body {
   @container (max-height: 6.5rem) {
     .band-body {
       flex-direction: row;
+      /* the seam's "+" at the band's right end: 44 px and its 8 px inset */
+      margin-inline-end: 3.25rem;
     }
     .hex-code {
       font-size: max(1.5rem, min(var(--hex-ample), 80cqh, 30cqw));
