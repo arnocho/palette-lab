@@ -166,6 +166,31 @@
   }
 }
 
+/* The hex code is a button and opens a field in its place. Both take .hex as it is, and Tailwind's preflight leaves
+   them no background, border or padding, so the band shows through. */
+.hexEdit {
+  position: relative;
+  cursor: pointer;
+}
+/* A 44 px hit area around short text that moves nothing. The copy and remove row paints later (it has a translate),
+   so it keeps any overlap; the seam is z-10 above both. */
+.hexEdit::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  translate: -50% -50%;
+}
+/* Chromium gives a text field a "normal" line box: 1lh keeps it the code's own line, so it sits where the code sat. */
+.hexField {
+  block-size: 1lh;
+  field-sizing: content;
+  min-inline-size: 1ch;
+  caret-color: currentColor;
+}
+
 /* Round white buttons with ink glyphs. The button itself keeps the band's color, which its focus ring takes. */
 .action { background: var(--paper); }
 .action > * { color: var(--ink); }

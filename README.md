@@ -18,7 +18,7 @@ A person writes the issues; coding agents build them into pull requests; the per
   </tr>
 </table>
 
-Hover or focus a band to show two buttons under its hex code (beside it on short phone bands): copy (the strip confirms it) and remove (hidden at two bands). Touch screens always show them.
+Hover or focus a band to show two buttons under its hex code (beside it on short phone bands): copy (the strip confirms it) and remove (hidden at two bands). Touch screens always show them. Click a band's hex code, or press Enter on it, to type a new one; Escape keeps the old color.
 
 Generate in the strip, or Space, replaces every color with a new palette of the same size; the address follows.
 

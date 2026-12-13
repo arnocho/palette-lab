@@ -80,8 +80,8 @@ styled in `palette.module.css`.
     strip, 700 at 1rem. The actions that follow it are plain text buttons, 600, 44 px high, 8 px apart. Each layout
     keeps room for three more actions and a third link, and for the longest status, "Copied Tailwind theme".
   - An action's ring runs onto the palette, so it is ink on a 2 px white rim, as on a seam.
-  - The status: "Sample palette", or for 1.5 s "Copied #XXXXXX" or "New palette". A later message replaces an
-    earlier one.
+  - The status: "Sample palette", or for 1.5 s "Copied #XXXXXX", "Not a hex code" or "New palette". A later message
+    replaces an earlier one.
 - Generate, or Space while nothing else has focus, replaces every color with a new palette of the same size, never
   the one on screen. On a button, a link or a field, Space keeps its own effect.
 - Phones: bands stack top to bottom, hex codes horizontal. From 768 px: bands sit side by side, hex codes rotated to
@@ -89,6 +89,9 @@ styled in `palette.module.css`.
 - Band text prints in ink or white (`textOn` in `src/lib/sheets.ts`), at least about 4.49:1 on any color, but only
   large text sits on a band (24 px, or 18.66 px bold). Hex codes are 700, set as large as their band allows and never
   under 24 px. Smaller text goes on the strip or on a solid chip.
+- A band's hex code is a button, "Edit color N, #XXXXXX", that answers on at least 44 by 44 px. It opens a field in
+  the code's place, face, size and orientation, with no background or border, holding the six digits selected.
+  Enter sets a valid code and Escape keeps the color; both give focus back to the code.
 - On a band the focus ring takes the band's text color, 3 px with a 2 px offset; on a seam control, which spans two
   bands, it is ink on a 2 px white rim.
 - Between two bands a round white "+" button with an ink glyph inserts their midpoint, up to 10 bands. It shows on

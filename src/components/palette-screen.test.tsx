@@ -11,7 +11,7 @@ vi.mock("next/font/google", () => ({
 }));
 
 // Server rendering runs no effects and keeps no state. Running each effect at once, and keeping each useState value
-// and useRef box by call order until the next test, lets these tests edit the palette and render the screen again.
+// and useRef object by call order until the next test, lets these tests edit the palette and render the screen again.
 const state = vi.hoisted(() => ({ values: [] as unknown[], next: 0 }));
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
@@ -38,13 +38,21 @@ type Edits = {
   onCopy: (hex: string) => Promise<void>;
   onInsert: (index: number) => void;
   onRemove: (index: number) => void;
+  onSet: (index: number, hex: string) => void;
+  onInvalidHex: () => void;
 };
-const view = vi.hoisted((): Edits => ({ onCopy: async () => {}, onInsert: () => {}, onRemove: () => {} }));
+const view = vi.hoisted(
+  (): Edits => ({
+    onCopy: async () => {},
+    onInsert: () => {},
+    onRemove: () => {},
+    onSet: () => {},
+    onInvalidHex: () => {},
+  }),
+);
 vi.mock("@/components/palette-view", () => ({
   PaletteView: (props: Edits) => {
-    view.onCopy = props.onCopy;
-    view.onInsert = props.onInsert;
-    view.onRemove = props.onRemove;
+    Object.assign(view, props);
     return null;
   },
 }));
@@ -138,6 +146,15 @@ describe("PaletteScreen address", () => {
     const footer = renderFooter(["#FF0000", "#00FF00"]);
     expect(entries).toEqual(["/palette?colors=FF0000-808000-00FF00"]);
     expect(footer).toContain('href="/about?colors=FF0000-808000-00FF00"');
+    expect(footer).not.toContain("Sample palette");
+  });
+
+  it("follows a band set to a typed color", () => {
+    const entries = openAt("/palette");
+    renderFooter(SAMPLE_PALETTE);
+    view.onSet(1, "#FF0000");
+    const footer = renderFooter(SAMPLE_PALETTE);
+    expect(entries).toEqual(["/palette?colors=243B4A-FF0000-D9C27E-E98A5B-B8D4E3"]);
     expect(footer).not.toContain("Sample palette");
   });
 
@@ -270,5 +287,39 @@ describe("PaletteScreen Generate", () => {
     expect(renderFooter(opened)).toContain("New palette");
     vi.advanceTimersByTime(500);
     expect(renderFooter(opened)).not.toContain("New palette");
+  });
+});
+
+describe("PaletteScreen status", () => {
+  it("says Not a hex code for 1.5 seconds", () => {
+    vi.useFakeTimers();
+    renderFooter(SAMPLE_PALETTE);
+    view.onInvalidHex();
+    const footer = renderFooter(SAMPLE_PALETTE);
+    expect(footer).toContain("Not a hex code");
+    expect(footer).not.toContain("Sample palette");
+    vi.advanceTimersByTime(1499);
+    expect(renderFooter(SAMPLE_PALETTE)).toContain("Not a hex code");
+    vi.advanceTimersByTime(1);
+    const after = renderFooter(SAMPLE_PALETTE);
+    expect(after).not.toContain("Not a hex code");
+    expect(after).toContain("Sample palette");
+  });
+
+  it("replaces a copy confirmation, which then no longer clears it early", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.resolve() } });
+    renderFooter(SAMPLE_PALETTE);
+    await view.onCopy("#47726A");
+    expect(renderFooter(SAMPLE_PALETTE)).toContain("Copied #47726A");
+    vi.advanceTimersByTime(1000);
+    view.onInvalidHex();
+    const footer = renderFooter(SAMPLE_PALETTE);
+    expect(footer).toContain("Not a hex code");
+    expect(footer).not.toContain("Copied");
+    vi.advanceTimersByTime(1000);
+    expect(renderFooter(SAMPLE_PALETTE)).toContain("Not a hex code");
+    vi.advanceTimersByTime(500);
+    expect(renderFooter(SAMPLE_PALETTE)).not.toContain("Not a hex code");
   });
 });
