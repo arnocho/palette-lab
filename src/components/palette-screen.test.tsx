@@ -1,3 +1,4 @@
+import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { paletteFromSearchParams, SAMPLE_PALETTE } from "@/lib/palette";
@@ -171,6 +172,22 @@ function press(target: unknown, init: Partial<KeyboardEvent> = {}): boolean {
   return prevented;
 }
 
+type ButtonProps = { children?: ReactNode; onClick?: () => void };
+
+/** The screen's Generate button, from a render of the screen's own element tree with the mocked hooks above. */
+function generateButton(colors: readonly string[]): ButtonProps {
+  state.next = 0;
+  const find = (node: ReactNode): ButtonProps | undefined => {
+    if (Array.isArray(node)) return node.map(find).find(Boolean);
+    if (!isValidElement(node)) return undefined;
+    const props = (node as ReactElement<ButtonProps>).props;
+    return node.type === "button" && props.children === "Generate" ? props : find(props.children);
+  };
+  const button = find(PaletteScreen({ colors }));
+  if (!button) throw new Error("No Generate button");
+  return button;
+}
+
 function colorsIn(address: string | undefined): string[] {
   return new URLSearchParams(address?.split("?")[1]).get("colors")?.split("-") ?? [];
 }
@@ -182,6 +199,16 @@ describe("PaletteScreen Generate", () => {
     const strip = renderFooter(opened);
     const generate = strip.search(/<button type="button"[^>]*>Generate<\/button>/);
     expect(generate).toBeGreaterThan(strip.indexOf('role="status"'));
+  });
+
+  it("replaces every color on a click on Generate, keeps the count and says New palette", () => {
+    const entries = openAt("/palette?opened");
+    generateButton(opened).onClick?.();
+    const strip = renderFooter(opened);
+    const colors = colorsIn(entries[0]);
+    expect(colors).toHaveLength(opened.length);
+    expect(colors).not.toEqual(["FF0000", "00FF00", "0000FF"]);
+    expect(strip).toContain("New palette");
   });
 
   it.each([
