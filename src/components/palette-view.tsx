@@ -96,11 +96,12 @@ export function PaletteView({ colors, onCopy, onInsert, onRemove }: PaletteViewP
               </div>
             </div>
             {growable && index < colors.length - 1 ? (
-              // Straddles the band's trailing edge: the bottom edge on phones, the right edge from md.
+              // Straddles the band's trailing edge: the bottom edge on phones, the right edge from md. On phones the +
+              // sits at the right end of its seam, clear of the hex code and the buttons centred in the band.
               // The whole 44 px strip catches the pointer and reveals the +; a click off the + does nothing.
               <div
                 data-seam
-                className="group/seam absolute inset-x-0 bottom-0 z-10 flex h-11 translate-y-1/2 items-center justify-center md:inset-x-auto md:inset-y-0 md:right-0 md:h-auto md:w-11 md:translate-x-1/2 md:translate-y-0"
+                className="group/seam absolute inset-x-0 bottom-0 z-10 flex h-11 translate-y-1/2 items-center justify-end pe-2 md:justify-center md:pe-0 md:inset-x-auto md:inset-y-0 md:right-0 md:h-auto md:w-11 md:translate-x-1/2 md:translate-y-0"
               >
                 <button
                   type="button"

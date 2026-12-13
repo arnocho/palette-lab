@@ -4,12 +4,15 @@ import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { PaletteView } from "@/components/palette-view";
 import { parkinsans } from "@/components/parkinsans";
+import { generateNewPalette } from "@/lib/harmony";
 import { insertMidpoint, isSamplePalette, paletteAddress, paletteQuery, removeAt } from "@/lib/palette";
 import { HOME_INK, HOME_WHITE } from "@/lib/sheets";
 import { SOURCE_URL } from "@/lib/site";
 import styles from "./palette.module.css";
 
-const COPIED_MESSAGE_MS = 1500;
+const MESSAGE_MS = 1500;
+
+const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
 
 const COLORS: CSSProperties & Record<`--${string}`, string> = { "--ink": HOME_INK, "--paper": HOME_WHITE };
 
@@ -18,12 +21,13 @@ type PaletteScreenProps = {
 };
 
 /**
- * The whole screen: the top strip, which links to the source and the about page and reports what was copied, and
- * the palette. The address always holds the palette on screen in its one form, so a bookmark or a reload gives it back.
+ * The whole screen: the top strip, which links to the source and the about page, reports what just happened and
+ * holds the actions, and the palette. The address always holds the palette on screen in its one form, so a bookmark
+ * or a reload gives it back.
  */
 export function PaletteScreen({ colors }: PaletteScreenProps) {
   const [palette, setPalette] = useState<readonly string[]>(colors);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -33,6 +37,30 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
   useEffect(() => {
     window.history.replaceState(null, "", paletteAddress(palette) + window.location.hash);
   }, [palette]);
+
+  // No dependency list: it subscribes again on each render, so Space always generates from the palette on screen.
+  // Space acts only when the page itself has focus; on a button, a link or a field it keeps its own effect.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== " " || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target !== document.body && event.target !== document.documentElement) return;
+      event.preventDefault(); // the browser would scroll the page
+      generate();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  function announce(text: string) {
+    clearTimeout(timer.current);
+    setMessage(text);
+    timer.current = setTimeout(() => setMessage(null), MESSAGE_MS);
+  }
+
+  function generate() {
+    setPalette(generateNewPalette(palette, randomSeed));
+    announce("New palette");
+  }
 
   function insert(index: number) {
     setPalette((current) => insertMidpoint(current, index));
@@ -49,9 +77,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
       // Insecure context or permission denied: say nothing rather than claim a copy.
       return;
     }
-    clearTimeout(timer.current);
-    setCopied(hex);
-    timer.current = setTimeout(() => setCopied(null), COPIED_MESSAGE_MS);
+    announce(`Copied ${hex}`);
   }
 
   return (
@@ -59,7 +85,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
       <header className={styles.strip}>
         <div className={styles.links}>
           <span className={styles.name}>palette-lab</span>
-          <a href={SOURCE_URL} className={styles.stripLink}>
+          <a href={SOURCE_URL} className={`${styles.stripLink} ${styles.wide}`}>
             Source code
           </a>
           <Link href={`/about${paletteQuery(palette)}`} className={styles.stripLink}>
@@ -68,9 +94,14 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
         </div>
         <span className={styles.status}>
           {/* Mounted from the first render so screen readers announce the change. */}
-          <span role="status">{copied ? `Copied ${copied}` : ""}</span>
-          {copied || !isSamplePalette(palette) ? null : "Sample palette"}
+          <span role="status">{message ?? ""}</span>
+          {message || !isSamplePalette(palette) ? null : "Sample palette"}
         </span>
+        <div className={styles.actions}>
+          <button type="button" onClick={generate} className={styles.primary}>
+            Generate
+          </button>
+        </div>
       </header>
       <main className="flex min-h-0 flex-1 flex-col">
         <h1 className="sr-only">palette-lab</h1>

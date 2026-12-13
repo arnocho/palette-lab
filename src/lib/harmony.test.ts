@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hexToOklch } from "./color";
-import { generatePalette } from "./harmony";
+import { generateNewPalette, generatePalette } from "./harmony";
 import { MAX_BANDS, MIN_BANDS } from "./palette";
 
 const COUNTS = Array.from({ length: MAX_BANDS - MIN_BANDS + 1 }, (_, i) => MIN_BANDS + i);
@@ -77,6 +77,29 @@ describe("generatePalette", () => {
           .map(({ h }) => h);
         expect(followsAScheme(hues), `count ${count}, seed ${seed}`).toBe(true);
       }
+    }
+  });
+});
+
+/** A seed source that hands out the given seeds in order. */
+function seeds(...values: number[]): () => number {
+  let i = 0;
+  return () => values[i++] ?? i;
+}
+
+describe("generateNewPalette", () => {
+  it("draws again when the next seed gives the palette on screen", () => {
+    expect(generateNewPalette(generatePalette(5, 7), seeds(7, 8))).toEqual(generatePalette(5, 8));
+  });
+
+  it("ignores letter case when it compares with the palette on screen", () => {
+    const current = generatePalette(5, 7).map((color) => color.toLowerCase());
+    expect(generateNewPalette(current, seeds(7, 8))).toEqual(generatePalette(5, 8));
+  });
+
+  it("keeps the number of colors for every count from 2 to 10", () => {
+    for (const count of COUNTS) {
+      expect(generateNewPalette(generatePalette(count, 1), seeds(2, 3))).toHaveLength(count);
     }
   });
 });

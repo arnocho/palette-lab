@@ -91,15 +91,30 @@ rules are in `src/lib/sheets.ts`.
 `/palette`, where a person works on a palette, takes the home page's look. Built in `src/components/palette-screen.tsx`
 and `palette-view.tsx`, styled in `palette.module.css`; the face is loaded once for both pages in `parkinsans.ts`.
 
-- A white ground and a white strip on top, 60 px high (56 px below 1000 px or in portrait). On the left the name
-  (Parkinsans 700, 19 px), Source code and About; on the right the status: "Sample palette", or "Copied #XXXXXX" for
-  1.5 s. Links are 16 px, 600, ink with a light underline that darkens on hover. Below 640 px the name is 16 px and
-  the labels 14 px. Below 460 px the status takes a second line under the links; the strip then grows to fit.
+- A white ground and a white strip on top. It holds the name (Parkinsans 700, 19 px), the links (Source code,
+  About), the status and the actions. Links are 16 px, 600, ink with a light underline that darkens on hover.
+  - One row, from 1000 px wide in landscape: 60 px high, or 56 px on a phone held sideways (under 500 px high).
+    The name and the links on the left, the status at the right of the free space, then the actions at the right end.
+  - Two rows of 48 px everywhere else: the name and the links on the left of the top row and the status on its
+    right; the actions, right-aligned, on the row next to the palette.
+  - Under 640 px wide or 500 px high, the name and Source code are left out: About has both. Under 640 px the labels
+    and the actions are 14 px.
+  - Actions are words. Generate is the one primary action: an ink pill with white text, 700, 44 px high. The actions
+    that follow it are plain text buttons, 600, 44 px high, 8 px apart. Each layout keeps room for three more
+    actions and a third link, and for the longest status, "Copied Tailwind theme".
+  - The status: "Sample palette", or for 1.5 s "Copied #XXXXXX" or "New palette". A later message replaces an
+    earlier one.
+- Generate, or Space while nothing else has focus, replaces every color with a new palette of the same size, never
+  the one on screen. On a button, a link or a field, Space keeps its own effect.
 - Parkinsans only. Band text prints in ink `#08060C` or white (`textOn` in `src/lib/sheets.ts`). Hex codes are 700,
   set as large as their band allows and never under 24 px, under the band rules above.
-- Copy, remove and "+" are round white buttons with ink glyphs.
-- Focus ring on the strip: 3 px ink, 2 px offset. On a band and on a seam, as above.
-- No motion beyond the 150 ms reveals and the strip links' 160 ms underline.
+- Copy, remove and "+" are round white buttons with ink glyphs. On stacked bands the "+" sits at the right end of
+  its seam, 8 px in; short phone bands, with the buttons beside the hex code, keep 52 px clear at their right end
+  for it.
+- Focus ring on the strip: 3 px ink, 2 px offset. An action's ring runs onto the palette, so it is ink on a 2 px white
+  rim, as on a seam. On a band and on a seam, as above.
+- No motion beyond the 150 ms reveals, the strip links' 160 ms underline and Generate's 160 ms hover. New colors
+  show at once.
 
 ## Avoid
 

@@ -11,17 +11,29 @@
 
 /* ---------- top strip, measured on the home's ---------- */
 
+/* Two rows of 48 px by default: name, links and status on top, the actions on the row next to the palette.
+   Above the bands (positioned, seams at z-10), so its focus rings show over them. */
 .strip {
-  display: flex;
+  position: relative;
+  z-index: 20;
+  display: grid;
   flex-shrink: 0;
+  grid-template-areas:
+    "links status"
+    "actions actions";
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: 48px 48px;
   align-items: center;
-  justify-content: space-between;
-  height: 60px;
+  column-gap: 24px;
   padding: 0 clamp(20px, 2.2vw, 32px);
   background: var(--paper);
 }
 
+/* 5 px down from the screen's edge, so the links' focus ring stays on screen above the 48 px row */
 .links {
+  grid-area: links;
+  align-self: start;
+  margin-top: 5px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -51,34 +63,77 @@
 .stripLink:hover { text-decoration-color: var(--ink); }
 
 .status {
+  grid-area: status;
+  justify-self: end;
+  white-space: nowrap;
   font-weight: 500;
   font-size: 1rem;
 }
 
-/* the home's rows query: its strip is 56 px there */
-@media (max-width: 999px), (max-aspect-ratio: 1/1) {
-  .strip { height: 56px; }
+.actions {
+  grid-area: actions;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-/* phones: 14 px labels and a narrow gap */
-@media (max-width: 639px) {
-  .strip { padding: 0 16px; }
-  .links { gap: 4px; }
-  .name { font-size: 1rem; }
-  .stripLink,
-  .status { font-size: 0.875rem; }
+/* The one primary action: the home's pill, 44 px high to fit the strip. */
+.primary {
+  appearance: none;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms linear;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .primary:hover { background: color-mix(in srgb, var(--ink) 82%, var(--paper)); }
 }
 
-/* Parkinsans sets wide: below 460 px the name, both links and "Copied #XXXXXX" no longer fit one line,
-   so the status takes a second line under the links rather than wrap inside itself. */
-@media (max-width: 459px) {
+/* One row: wide landscape, from the home's 1000 px, or a phone held sideways. */
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1), (max-height: 499px) {
   .strip {
-    flex-wrap: wrap;
-    align-content: center;
-    height: auto;
-    padding-block: 6px 12px;
+    grid-template-areas: "links status actions";
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    grid-template-rows: 60px;
   }
-  .status { flex-basis: 100%; }
+  .links {
+    align-self: center;
+    margin-top: 0;
+  }
+}
+
+/* a phone held sideways: 56 px, as the home's strip on rows */
+@media (max-height: 499px) {
+  .strip { grid-template-rows: 56px; }
+}
+
+/* phones: 14 px labels and a narrow gap; the About page has the name and the source */
+@media (max-width: 639px), (max-height: 499px) {
+  .name,
+  .wide { display: none; }
+}
+@media (max-width: 639px) {
+  .strip {
+    column-gap: 16px;
+    padding: 0 16px;
+  }
+  .links { gap: 4px; }
+  .stripLink,
+  .status,
+  .primary { font-size: 0.875rem; }
+  .primary { padding: 0 16px; }
 }
 
 /* ---------- bands ---------- */
@@ -118,6 +173,8 @@
 /* ---------- focus ---------- */
 
 .strip :focus-visible { outline-color: var(--ink); }
+/* the actions' ring runs onto the palette: ink on a white rim, as on a seam */
+.actions :focus-visible { box-shadow: 0 0 0 2px var(--paper); }
 /* a seam control spans two bands, so no band color fits: ink ring on a white rim, as on the home */
 .screen [data-seam] :focus-visible {
   outline-color: var(--ink);

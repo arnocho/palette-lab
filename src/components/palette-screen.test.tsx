@@ -10,7 +10,7 @@ vi.mock("next/font/google", () => ({
 }));
 
 // Server rendering runs no effects and keeps no state. Running each effect at once, and keeping each useState value
-// by call order until the next test, lets these tests edit the palette and render the screen again.
+// and useRef box by call order until the next test, lets these tests edit the palette and render the screen again.
 const state = vi.hoisted(() => ({ values: [] as unknown[], next: 0 }));
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
@@ -25,13 +25,23 @@ vi.mock("react", async (importOriginal) => ({
     };
     return [state.values[i] as T, set];
   },
+  useRef: <T,>(initial: T) => {
+    const i = state.next++;
+    if (!(i in state.values)) state.values[i] = { current: initial };
+    return state.values[i] as { current: T };
+  },
 }));
 
 // The band controls are PaletteView's; these tests only need the edits it hands to the screen.
-type Edits = { onInsert: (index: number) => void; onRemove: (index: number) => void };
-const view = vi.hoisted((): Edits => ({ onInsert: () => {}, onRemove: () => {} }));
+type Edits = {
+  onCopy: (hex: string) => Promise<void>;
+  onInsert: (index: number) => void;
+  onRemove: (index: number) => void;
+};
+const view = vi.hoisted((): Edits => ({ onCopy: async () => {}, onInsert: () => {}, onRemove: () => {} }));
 vi.mock("@/components/palette-view", () => ({
   PaletteView: (props: Edits) => {
+    view.onCopy = props.onCopy;
     view.onInsert = props.onInsert;
     view.onRemove = props.onRemove;
     return null;
@@ -45,10 +55,21 @@ function renderFooter(colors: readonly string[]): string {
   return html.slice(html.indexOf("<header"));
 }
 
+// The page, as the target of a key pressed while nothing else has focus.
+const page = vi.hoisted(() => ({ body: { tag: "body" }, documentElement: { tag: "html" } }));
+
+// The screen's keydown listener, from the last render: each render subscribes again.
+let onKeyDown: (event: KeyboardEvent) => void = () => {};
+
 // A history of one entry, the address as opened: pushState adds an entry, replaceState overwrites the current one.
 function openAt(address: string, hash = "") {
   const entries = [address];
+  vi.stubGlobal("document", page);
   vi.stubGlobal("window", {
+    addEventListener: (type: string, listener: (event: KeyboardEvent) => void) => {
+      if (type === "keydown") onKeyDown = listener;
+    },
+    removeEventListener: () => {},
     location: { hash },
     history: {
       pushState: (_: unknown, __: string, url: string) => entries.push(url),
@@ -68,6 +89,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("PaletteScreen bar", () => {
@@ -128,5 +150,98 @@ describe("PaletteScreen address", () => {
     expect(entries).toEqual(["/palette"]);
     expect(footer).toContain('href="/about"');
     expect(footer).toContain("Sample palette");
+  });
+});
+
+/** Presses a key on the given target and says whether the screen kept the browser's own effect from running. */
+function press(target: unknown, init: Partial<KeyboardEvent> = {}): boolean {
+  let prevented = false;
+  onKeyDown({
+    key: " ",
+    repeat: false,
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    target,
+    preventDefault: () => {
+      prevented = true;
+    },
+    ...init,
+  } as KeyboardEvent);
+  return prevented;
+}
+
+function colorsIn(address: string | undefined): string[] {
+  return new URLSearchParams(address?.split("?")[1]).get("colors")?.split("-") ?? [];
+}
+
+describe("PaletteScreen Generate", () => {
+  const opened = ["#FF0000", "#00FF00", "#0000FF"];
+
+  it("shows Generate as a button after the status", () => {
+    const strip = renderFooter(opened);
+    const generate = strip.search(/<button type="button"[^>]*>Generate<\/button>/);
+    expect(generate).toBeGreaterThan(strip.indexOf('role="status"'));
+  });
+
+  it.each([
+    ["the body", page.body],
+    ["the page", page.documentElement],
+  ])("replaces every color on Space when %s has focus, keeps the count and says New palette", (_, target) => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    expect(press(target)).toBe(true);
+    const strip = renderFooter(opened);
+    const colors = colorsIn(entries[0]);
+    expect(entries).toHaveLength(1);
+    expect(colors).toHaveLength(opened.length);
+    expect(colors).not.toEqual(["FF0000", "00FF00", "0000FF"]);
+    expect(strip).toContain(`href="/about?colors=${colors.join("-")}"`);
+    expect(strip).toContain("New palette");
+  });
+
+  it.each([
+    ["a button", { tag: "button" }, {}],
+    ["a link", { tag: "a" }, {}],
+    ["a text field", { tag: "input" }, {}],
+    ["a held key", page.body, { repeat: true }],
+    ["Ctrl", page.body, { ctrlKey: true }],
+    ["Meta", page.body, { metaKey: true }],
+    ["Alt", page.body, { altKey: true }],
+    ["another key", page.body, { key: "Enter" }],
+  ])("leaves Space alone on %s", (_, target, init) => {
+    const entries = openAt("/palette?opened");
+    renderFooter(opened);
+    expect(press(target, init)).toBe(false);
+    expect(renderFooter(opened)).not.toContain("New palette");
+    expect(entries).toEqual(["/palette?colors=FF0000-00FF00-0000FF"]);
+  });
+
+  it("says New palette for 1.5 seconds", () => {
+    vi.useFakeTimers();
+    renderFooter(opened);
+    press(page.body);
+    expect(renderFooter(opened)).toContain("New palette");
+    vi.advanceTimersByTime(1499);
+    expect(renderFooter(opened)).toContain("New palette");
+    vi.advanceTimersByTime(1);
+    expect(renderFooter(opened)).not.toContain("New palette");
+  });
+
+  it("replaces a copy confirmation with New palette for a full 1.5 seconds", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("navigator", { clipboard: { writeText: async () => {} } });
+    renderFooter(opened);
+    await view.onCopy("#FF0000");
+    expect(renderFooter(opened)).toContain("Copied #FF0000");
+    vi.advanceTimersByTime(1000);
+    press(page.body);
+    const strip = renderFooter(opened);
+    expect(strip).toContain("New palette");
+    expect(strip).not.toContain("Copied");
+    vi.advanceTimersByTime(1000);
+    expect(renderFooter(opened)).toContain("New palette");
+    vi.advanceTimersByTime(500);
+    expect(renderFooter(opened)).not.toContain("New palette");
   });
 });
