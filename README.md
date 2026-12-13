@@ -45,6 +45,7 @@ CI runs the same four on every pull request.
 ## Where things are
 
 - `src/lib/color.ts`: contrast math (WCAG 2.2) and the text color picked for each band.
+- `src/lib/export.ts`: the palette as CSS variables, a Tailwind theme and JSON design tokens.
 - `src/components/palette-view.tsx`: the full-screen bands.
 - `src/app/page.tsx`: the home page.
 - `src/app/about/page.tsx`: the about page.
