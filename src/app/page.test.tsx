@@ -18,7 +18,7 @@ vi.mock("@/lib/sheets", async (importOriginal) => {
 
 const FIRST = ["#FFD23F", "#FF7A1A", "#E83F6F", "#7B2CBF", "#2EC4B6"];
 const CAPTION =
-  "Each color takes a whole band of the screen, with its hex code. Copy one, add a color between two, or remove one. Free, no account.";
+  "Generate a palette, keep the colors you like, and copy it as CSS, a Tailwind theme or JSON. Free, no account.";
 
 function text(html: string): string {
   return html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();

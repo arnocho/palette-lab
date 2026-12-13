@@ -9,6 +9,9 @@ vi.mock("next/font/google", () => ({
   Parkinsans: () => ({ className: "font-parkinsans", style: { fontFamily: "Parkinsans" } }),
 }));
 
+// The App Router's router only exists inside Next; the screen reads it only when ? is pressed.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }) }));
+
 async function renderPage(searchParams: Record<string, string>): Promise<string> {
   const { prelude } = await prerender(
     <PalettePage params={Promise.resolve({})} searchParams={Promise.resolve(searchParams)} />,

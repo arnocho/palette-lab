@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { ExportView } from "@/components/export-view";
 import { PaletteView } from "@/components/palette-view";
@@ -20,7 +21,7 @@ import {
   setAt,
 } from "@/lib/palette";
 import { HOME_INK, HOME_WHITE } from "@/lib/sheets";
-import { SOURCE_URL } from "@/lib/site";
+import { KEYBOARD_SECTION_ID, SOURCE_URL } from "@/lib/site";
 import styles from "./palette.module.css";
 
 const STATUS_MESSAGE_MS = 1500;
@@ -63,6 +64,9 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
   const exportButton = useRef<HTMLButtonElement>(null);
   // The control that opened the view on show, which takes focus back when it closes.
   const opener = useRef<HTMLElement | null>(null);
+  const router = useRouter();
+  // The about page with the palette on screen, which About's Open the palette brings back.
+  const aboutAddress = `/about${paletteQuery(palette)}`;
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -75,8 +79,8 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
   // No dependency list: it subscribes again on each render, so the keys always act on the palette on screen.
   // Cmd+Z or Ctrl+Z undoes and adding Shift redoes, anywhere but in a text field. Both modifiers work everywhere, so
   // no platform is sniffed. Space generates only when the page itself has focus; on a button, a link or a field it
-  // keeps its own effect. E opens the export view anywhere but in a text field. While a view is open, no palette key
-  // acts.
+  // keeps its own effect. E opens the export view anywhere but in a text field, and ? the about page's Keyboard
+  // section, keeping the palette as the About link does. While a view is open, no palette key acts.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (view) return;
@@ -90,6 +94,12 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "e" || event.key === "E") {
         if (!isTextEntry(event.target)) openExport();
+        return;
+      }
+      if (event.key === "?") {
+        if (isTextEntry(event.target)) return;
+        event.preventDefault();
+        router.push(`${aboutAddress}#${KEYBOARD_SECTION_ID}`);
         return;
       }
       if (event.key !== " ") return;
@@ -195,7 +205,7 @@ export function PaletteScreen({ colors }: PaletteScreenProps) {
           <a href={SOURCE_URL} className={`${styles.stripLink} ${styles.wide}`}>
             Source code
           </a>
-          <Link href={`/about${paletteQuery(palette)}`} className={styles.stripLink}>
+          <Link href={aboutAddress} className={styles.stripLink}>
             About
           </Link>
         </div>
