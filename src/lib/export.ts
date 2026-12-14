@@ -65,10 +65,21 @@ export function toScss(colors: readonly string[], shades = false): string {
     .join("");
 }
 
+/**
+ * The palette as Less variables `@palette-1`, `@palette-2`, …, one per line, or with shades `@palette-1-50` to
+ * `@palette-1-950`, …. Throws on an invalid color.
+ */
+export function toLess(colors: readonly string[], shades = false): string {
+  return paletteTokens(colors, shades)
+    .map(({ path, hex }) => `@palette-${path.join("-")}: ${hex};\n`)
+    .join("");
+}
+
 /** The export formats, in the order the export view offers them, each with the name a person sees. */
 export const EXPORT_FORMATS = [
   { label: "CSS variables", format: toCssVariables },
   { label: "Tailwind theme", format: toTailwindTheme },
   { label: "JSON tokens", format: toJsonTokens },
   { label: "SCSS", format: toScss },
+  { label: "Less", format: toLess },
 ] as const;
