@@ -76,6 +76,16 @@ export function toLess(colors: readonly string[], shades = false): string {
 }
 
 /**
+ * The palette as its hex codes `#RRGGBB`, one per line, or with shades each color's eleven, 50 to 950. Throws on an
+ * invalid color.
+ */
+export function toHexList(colors: readonly string[], shades = false): string {
+  return paletteTokens(colors, shades)
+    .map(({ hex }) => `${hex}\n`)
+    .join("");
+}
+
+/**
  * The palette as a JSON array of its "#RRGGBB" codes in band order, or with shades each color's eleven, 50 to 950,
  * in one flat array. Throws on an invalid color.
  */
@@ -90,5 +100,6 @@ export const EXPORT_FORMATS = [
   { label: "JSON tokens", format: toJsonTokens },
   { label: "SCSS", format: toScss },
   { label: "Less", format: toLess },
+  { label: "Hex list", format: toHexList },
   { label: "Array", format: toJsonArray },
 ] as const;
