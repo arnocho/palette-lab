@@ -4,7 +4,7 @@ import { SHADE_STEPS, shadeScale } from "@/lib/shades";
 type Token = { path: string[]; hex: string };
 
 // Every token's name, as path segments, with its "#RRGGBB", in band order: ["1"], ["2"], … for single colors, or
-// ["1", "50"] … ["1", "950"], ["2", "50"], … with shades. The one place the three formats take their names from.
+// ["1", "50"] … ["1", "950"], ["2", "50"], … with shades. The one place the formats take their names from.
 function paletteTokens(colors: readonly string[], shades: boolean): Token[] {
   return colors.flatMap((color, i) => {
     const n = String(i + 1);
@@ -55,9 +55,20 @@ export function toJsonTokens(colors: readonly string[], shades = false): string 
   return `${JSON.stringify({ palette }, null, 2)}\n`;
 }
 
+/**
+ * The palette as Sass variables `$palette-1`, `$palette-2`, …, one per line, or with shades `$palette-1-50` to
+ * `$palette-1-950`, …. Throws on an invalid color.
+ */
+export function toScss(colors: readonly string[], shades = false): string {
+  return paletteTokens(colors, shades)
+    .map(({ path, hex }) => `$palette-${path.join("-")}: ${hex};\n`)
+    .join("");
+}
+
 /** The export formats, in the order the export view offers them, each with the name a person sees. */
 export const EXPORT_FORMATS = [
   { label: "CSS variables", format: toCssVariables },
   { label: "Tailwind theme", format: toTailwindTheme },
   { label: "JSON tokens", format: toJsonTokens },
+  { label: "SCSS", format: toScss },
 ] as const;

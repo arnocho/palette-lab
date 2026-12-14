@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXPORT_FORMATS, toCssVariables, toJsonTokens, toTailwindTheme } from "./export";
+import { EXPORT_FORMATS, toCssVariables, toJsonTokens, toScss, toTailwindTheme } from "./export";
 import { MAX_BANDS, SAMPLE_PALETTE } from "./palette";
 import { SHADE_STEPS, shadeScale } from "./shades";
 
@@ -47,7 +47,9 @@ const EXAMPLE_JSON = `{
 }
 `;
 
-const FORMATS = [toCssVariables, toTailwindTheme, toJsonTokens];
+const EXAMPLE_SCSS = "$palette-1: #243B4A;\n$palette-2: #47726A;\n";
+
+const FORMATS = [toCssVariables, toTailwindTheme, toJsonTokens, toScss];
 
 function components(colors: readonly string[], key: string): number[] {
   return JSON.parse(toJsonTokens(colors)).palette[key].$value.components;
@@ -58,6 +60,7 @@ describe("export formats", () => {
     expect(toCssVariables(EXAMPLE)).toBe(EXAMPLE_CSS);
     expect(toTailwindTheme(EXAMPLE)).toBe(EXAMPLE_TAILWIND);
     expect(toJsonTokens(EXAMPLE)).toBe(EXAMPLE_JSON);
+    expect(toScss(EXAMPLE)).toBe(EXAMPLE_SCSS);
   });
 
   it("write a color in lower case or without its # as #RRGGBB in upper case", () => {
@@ -65,6 +68,7 @@ describe("export formats", () => {
     expect(toCssVariables(loose)).toBe(EXAMPLE_CSS);
     expect(toTailwindTheme(loose)).toBe(EXAMPLE_TAILWIND);
     expect(toJsonTokens(loose)).toBe(EXAMPLE_JSON);
+    expect(toScss(loose)).toBe(EXAMPLE_SCSS);
   });
 
   it("name the sample palette's tokens 1 to 5 in band order", () => {
@@ -85,6 +89,7 @@ describe("export formats", () => {
     expect(toTailwindTheme(ten)).toContain("  --color-palette-10: #B8D4E3;\n}\n");
     expect(Object.keys(JSON.parse(toJsonTokens(ten)).palette)).toHaveLength(10);
     expect(JSON.parse(toJsonTokens(ten)).palette["10"].$value.hex).toBe("#B8D4E3");
+    expect(toScss(ten)).toBe(ten.map((hex, i) => `$palette-${i + 1}: ${hex};\n`).join(""));
   });
 
   it("throw on a color that is not a six-digit hex code", () => {
@@ -106,6 +111,7 @@ describe("export formats with shades", () => {
     expect(toCssVariables(EXAMPLE, false)).toBe(EXAMPLE_CSS);
     expect(toTailwindTheme(EXAMPLE, false)).toBe(EXAMPLE_TAILWIND);
     expect(toJsonTokens(EXAMPLE, false)).toBe(EXAMPLE_JSON);
+    expect(toScss(EXAMPLE, false)).toBe(EXAMPLE_SCSS);
   });
 
   it("give two colors 22 CSS variables, palette-1-50 to palette-2-950, with the shade scale's values", () => {
@@ -117,6 +123,13 @@ describe("export formats with shades", () => {
   it("give two colors 22 Tailwind theme colors, color-palette-1-50 to color-palette-2-950", () => {
     const lines = shaded.map(([name, hex]) => `  --color-palette-${name}: ${hex};\n`).join("");
     expect(toTailwindTheme(EXAMPLE, true)).toBe(`@theme {\n${lines}}\n`);
+  });
+
+  it("give two colors 22 SCSS variables, palette-1-50 to palette-2-950, each the CSS variable's shade", () => {
+    const lines = shaded.map(([name, hex]) => `$palette-${name}: ${hex};\n`).join("");
+    expect(toScss(EXAMPLE, true)).toBe(lines);
+    const css = toCssVariables(EXAMPLE, true).match(/ {2}--palette-.*\n/g)?.join("");
+    expect(toScss(EXAMPLE, true)).toBe(css?.replaceAll("  --", "$"));
   });
 
   it("give two colors 22 JSON tokens, \"1\" and \"2\" each holding \"50\" to \"950\" as single-color tokens", () => {
@@ -148,11 +161,12 @@ describe("toJsonTokens components", () => {
 });
 
 describe("EXPORT_FORMATS", () => {
-  it("offers CSS variables, Tailwind theme and JSON tokens, in that order, each with its function", () => {
+  it("offers CSS variables, Tailwind theme, JSON tokens and SCSS, in that order, each with its function", () => {
     expect(EXPORT_FORMATS.map(({ label, format }) => [label, format])).toEqual([
       ["CSS variables", toCssVariables],
       ["Tailwind theme", toTailwindTheme],
       ["JSON tokens", toJsonTokens],
+      ["SCSS", toScss],
     ]);
   });
 });
