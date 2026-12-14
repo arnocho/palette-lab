@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXPORT_FORMATS, toCssVariables, toJsonTokens, toLess, toScss, toTailwindTheme } from "./export";
+import { EXPORT_FORMATS, toCssVariables, toHexList, toJsonTokens, toLess, toScss, toTailwindTheme } from "./export";
 import { MAX_BANDS, SAMPLE_PALETTE } from "./palette";
 import { SHADE_STEPS, shadeScale } from "./shades";
 
@@ -51,7 +51,9 @@ const EXAMPLE_SCSS = "$palette-1: #243B4A;\n$palette-2: #47726A;\n";
 
 const EXAMPLE_LESS = "@palette-1: #243B4A;\n@palette-2: #47726A;\n";
 
-const FORMATS = [toCssVariables, toTailwindTheme, toJsonTokens, toScss, toLess];
+const EXAMPLE_HEX = "#243B4A\n#47726A\n";
+
+const FORMATS = [toCssVariables, toTailwindTheme, toJsonTokens, toScss, toLess, toHexList];
 
 function components(colors: readonly string[], key: string): number[] {
   return JSON.parse(toJsonTokens(colors)).palette[key].$value.components;
@@ -64,6 +66,7 @@ describe("export formats", () => {
     expect(toJsonTokens(EXAMPLE)).toBe(EXAMPLE_JSON);
     expect(toScss(EXAMPLE)).toBe(EXAMPLE_SCSS);
     expect(toLess(EXAMPLE)).toBe(EXAMPLE_LESS);
+    expect(toHexList(EXAMPLE)).toBe(EXAMPLE_HEX);
   });
 
   it("write a color in lower case or without its # as #RRGGBB in upper case", () => {
@@ -73,6 +76,7 @@ describe("export formats", () => {
     expect(toJsonTokens(loose)).toBe(EXAMPLE_JSON);
     expect(toScss(loose)).toBe(EXAMPLE_SCSS);
     expect(toLess(loose)).toBe(EXAMPLE_LESS);
+    expect(toHexList(loose)).toBe(EXAMPLE_HEX);
   });
 
   it("name the sample palette's tokens 1 to 5 in band order", () => {
@@ -95,6 +99,7 @@ describe("export formats", () => {
     expect(JSON.parse(toJsonTokens(ten)).palette["10"].$value.hex).toBe("#B8D4E3");
     expect(toScss(ten)).toBe(ten.map((hex, i) => `$palette-${i + 1}: ${hex};\n`).join(""));
     expect(toLess(ten)).toBe(ten.map((hex, i) => `@palette-${i + 1}: ${hex};\n`).join(""));
+    expect(toHexList(ten)).toBe(ten.map((hex) => `${hex}\n`).join(""));
   });
 
   it("throw on a color that is not a six-digit hex code", () => {
@@ -118,6 +123,7 @@ describe("export formats with shades", () => {
     expect(toJsonTokens(EXAMPLE, false)).toBe(EXAMPLE_JSON);
     expect(toScss(EXAMPLE, false)).toBe(EXAMPLE_SCSS);
     expect(toLess(EXAMPLE, false)).toBe(EXAMPLE_LESS);
+    expect(toHexList(EXAMPLE, false)).toBe(EXAMPLE_HEX);
   });
 
   it("give two colors 22 CSS variables, palette-1-50 to palette-2-950, with the shade scale's values", () => {
@@ -143,6 +149,14 @@ describe("export formats with shades", () => {
     expect(toLess(EXAMPLE, true)).toBe(lines);
     const css = toCssVariables(EXAMPLE, true).match(/ {2}--palette-.*\n/g)?.join("");
     expect(toLess(EXAMPLE, true)).toBe(css?.replaceAll("  --", "@"));
+  });
+
+  it("give two colors 22 hex lines, 50 to 950 of the first then the second, each the CSS variable's shade", () => {
+    const lines = shaded.map(([, hex]) => `${hex}\n`).join("");
+    expect(toHexList(EXAMPLE, true)).toBe(lines);
+    expect(toHexList(EXAMPLE, true).split("\n").filter(Boolean)).toHaveLength(22);
+    const css = toCssVariables(EXAMPLE, true).match(/ {2}--palette-.*\n/g)?.join("");
+    expect(toHexList(EXAMPLE, true)).toBe(css?.replaceAll(/ {2}--palette-\d+-\d+: (#[0-9A-F]{6});/g, "$1"));
   });
 
   it("give two colors 22 JSON tokens, \"1\" and \"2\" each holding \"50\" to \"950\" as single-color tokens", () => {
@@ -174,13 +188,14 @@ describe("toJsonTokens components", () => {
 });
 
 describe("EXPORT_FORMATS", () => {
-  it("offers CSS variables, Tailwind theme, JSON tokens, SCSS and Less, in that order, each with its function", () => {
+  it("offers CSS variables, Tailwind theme, JSON tokens, SCSS, Less and Hex list, in that order, each with its function", () => {
     expect(EXPORT_FORMATS.map(({ label, format }) => [label, format])).toEqual([
       ["CSS variables", toCssVariables],
       ["Tailwind theme", toTailwindTheme],
       ["JSON tokens", toJsonTokens],
       ["SCSS", toScss],
       ["Less", toLess],
+      ["Hex list", toHexList],
     ]);
   });
 });

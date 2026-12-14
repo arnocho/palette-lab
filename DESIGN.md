@@ -85,8 +85,8 @@ styled in `palette.module.css`.
     Tailwind theme".
   - An action's ring runs onto the palette, so it is ink on a 2 px white rim, as on a seam.
   - The status: "Sample palette", or for 1.5 s "Copied #XXXXXX", "Copied CSS variables", "Copied Tailwind theme",
-    "Copied JSON tokens", "Copied SCSS", "Copied Less", "Not a hex code", "New palette", "All colors are locked",
-    "Undone" or "Redone". A later message replaces an earlier one.
+    "Copied JSON tokens", "Copied SCSS", "Copied Less", "Copied Hex list", "Not a hex code", "New palette", "All
+    colors are locked", "Undone" or "Redone". A later message replaces an earlier one.
 - Generate, or Space while nothing else has focus, gives every unlocked band the color at its place in a new palette
   of the same size, never the one on screen. A locked band keeps its color. With every band locked nothing changes
   and the status says "All colors are locked". On a button, a link or a field, Space keeps its own effect.
@@ -96,7 +96,7 @@ styled in `palette.module.css`.
   nothing and is announced as unavailable. Cmd+Z or Ctrl+Z undoes and Shift with either redoes, except in a text
   field, which keeps its own undo. Nothing is kept after a reload.
 - Export, or E anywhere but in a text field, opens the export view (see Views over the palette): the palette as CSS
-  variables, the Tailwind theme, JSON tokens, SCSS or Less, one at a time, from `EXPORT_FORMATS` in
+  variables, the Tailwind theme, JSON tokens, SCSS, Less or a hex list, one at a time, from `EXPORT_FORMATS` in
   `src/lib/export.ts`. It opens on CSS variables. With shades, a choice after the formats, holds while the format
   changes and is off on each open; it exports each color as its eleven shades, `palette-1-50` to `palette-1-950`,
   then `palette-2-50` and so on. Copy puts the text shown on the clipboard; a refused clipboard says nothing.
