@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXPORT_FORMATS, toCssVariables, toHexList, toJsonTokens, toLess, toScss, toTailwindTheme } from "./export";
+import { EXPORT_FORMATS, toCssVariables, toHexList, toJsonArray, toJsonTokens, toLess, toScss, toTailwindTheme } from "./export";
 import { MAX_BANDS, SAMPLE_PALETTE } from "./palette";
 import { SHADE_STEPS, shadeScale } from "./shades";
 
@@ -53,7 +53,13 @@ const EXAMPLE_LESS = "@palette-1: #243B4A;\n@palette-2: #47726A;\n";
 
 const EXAMPLE_HEX = "#243B4A\n#47726A\n";
 
-const FORMATS = [toCssVariables, toTailwindTheme, toJsonTokens, toScss, toLess, toHexList];
+const EXAMPLE_ARRAY = `[
+  "#243B4A",
+  "#47726A"
+]
+`;
+
+const FORMATS = [toCssVariables, toTailwindTheme, toJsonTokens, toScss, toLess, toHexList, toJsonArray];
 
 function components(colors: readonly string[], key: string): number[] {
   return JSON.parse(toJsonTokens(colors)).palette[key].$value.components;
@@ -67,6 +73,7 @@ describe("export formats", () => {
     expect(toScss(EXAMPLE)).toBe(EXAMPLE_SCSS);
     expect(toLess(EXAMPLE)).toBe(EXAMPLE_LESS);
     expect(toHexList(EXAMPLE)).toBe(EXAMPLE_HEX);
+    expect(toJsonArray(EXAMPLE)).toBe(EXAMPLE_ARRAY);
   });
 
   it("write a color in lower case or without its # as #RRGGBB in upper case", () => {
@@ -77,6 +84,7 @@ describe("export formats", () => {
     expect(toScss(loose)).toBe(EXAMPLE_SCSS);
     expect(toLess(loose)).toBe(EXAMPLE_LESS);
     expect(toHexList(loose)).toBe(EXAMPLE_HEX);
+    expect(toJsonArray(loose)).toBe(EXAMPLE_ARRAY);
   });
 
   it("name the sample palette's tokens 1 to 5 in band order", () => {
@@ -100,6 +108,7 @@ describe("export formats", () => {
     expect(toScss(ten)).toBe(ten.map((hex, i) => `$palette-${i + 1}: ${hex};\n`).join(""));
     expect(toLess(ten)).toBe(ten.map((hex, i) => `@palette-${i + 1}: ${hex};\n`).join(""));
     expect(toHexList(ten)).toBe(ten.map((hex) => `${hex}\n`).join(""));
+    expect(JSON.parse(toJsonArray(ten))).toEqual(ten);
   });
 
   it("throw on a color that is not a six-digit hex code", () => {
@@ -124,6 +133,7 @@ describe("export formats with shades", () => {
     expect(toScss(EXAMPLE, false)).toBe(EXAMPLE_SCSS);
     expect(toLess(EXAMPLE, false)).toBe(EXAMPLE_LESS);
     expect(toHexList(EXAMPLE, false)).toBe(EXAMPLE_HEX);
+    expect(toJsonArray(EXAMPLE, false)).toBe(EXAMPLE_ARRAY);
   });
 
   it("give two colors 22 CSS variables, palette-1-50 to palette-2-950, with the shade scale's values", () => {
@@ -159,6 +169,14 @@ describe("export formats with shades", () => {
     expect(toHexList(EXAMPLE, true)).toBe(css?.replaceAll(/ {2}--palette-\d+-\d+: (#[0-9A-F]{6});/g, "$1"));
   });
 
+  it("give two colors one flat JSON array of 22 codes, 1-50 to 2-950, each the CSS variable's shade", () => {
+    const text = toJsonArray(EXAMPLE, true);
+    expect(text).toBe(`[\n${shaded.map(([, hex]) => `  "${hex}"`).join(",\n")}\n]\n`);
+    const css = [...toCssVariables(EXAMPLE, true).matchAll(/--palette-.*: (#[0-9A-F]{6});/g)].map((m) => m[1]);
+    expect(css).toHaveLength(22);
+    expect(JSON.parse(text)).toEqual(css);
+  });
+
   it("give two colors 22 JSON tokens, \"1\" and \"2\" each holding \"50\" to \"950\" as single-color tokens", () => {
     const palette = JSON.parse(toJsonTokens(EXAMPLE, true)).palette;
     expect(Object.keys(palette)).toEqual(["1", "2"]);
@@ -188,7 +206,7 @@ describe("toJsonTokens components", () => {
 });
 
 describe("EXPORT_FORMATS", () => {
-  it("offers CSS variables, Tailwind theme, JSON tokens, SCSS, Less and Hex list, in that order, each with its function", () => {
+  it("offers CSS variables, Tailwind theme, JSON tokens, SCSS, Less, Hex list and Array, in that order, each with its function", () => {
     expect(EXPORT_FORMATS.map(({ label, format }) => [label, format])).toEqual([
       ["CSS variables", toCssVariables],
       ["Tailwind theme", toTailwindTheme],
@@ -196,6 +214,7 @@ describe("EXPORT_FORMATS", () => {
       ["SCSS", toScss],
       ["Less", toLess],
       ["Hex list", toHexList],
+      ["Array", toJsonArray],
     ]);
   });
 });

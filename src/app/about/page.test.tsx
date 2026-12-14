@@ -119,7 +119,7 @@ describe("About page", () => {
         "Remove a color with its × button.",
         "Copy a hex code with its copy button.",
         "See the eleven shades of a color with its shades button, and copy any of them.",
-        "Export the palette as CSS variables, a Tailwind theme, JSON tokens, SCSS, Less or a hex list.",
+        "Export the palette as CSS variables, a Tailwind theme, JSON tokens, SCSS, Less, a hex list or an array of hex codes.",
         "Undo and redo up to 50 changes with Undo and Redo.",
         "Keyboard",
         "Space Generates a palette, when no control has focus.",
