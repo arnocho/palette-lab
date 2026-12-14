@@ -96,10 +96,11 @@ styled in `palette.module.css`.
   nothing and is announced as unavailable. Cmd+Z or Ctrl+Z undoes and Shift with either redoes, except in a text
   field, which keeps its own undo. Nothing is kept after a reload.
 - Export, or E anywhere but in a text field, opens the export view (see Views over the palette): the palette as CSS
-  variables, the Tailwind theme, JSON tokens, SCSS, Less or an array of hex codes, one at a time, from `EXPORT_FORMATS` in
-  `src/lib/export.ts`. It opens on CSS variables. With shades, a choice after the formats, holds while the format
-  changes and is off on each open; it exports each color as its eleven shades, `palette-1-50` to `palette-1-950`,
-  then `palette-2-50` and so on. Copy puts the text shown on the clipboard; a refused clipboard says nothing.
+  variables, the Tailwind theme, JSON tokens, SCSS, Less or an array of hex codes, one at a time, from
+  `EXPORT_FORMATS` in `src/lib/export.ts`. It opens on CSS variables. With shades, a choice after the formats, holds
+  while the format changes and is off on each open; it exports each color as its eleven shades, `palette-1-50` to
+  `palette-1-950`, then `palette-2-50` and so on. Copy puts the text shown on the clipboard; a refused clipboard says
+  nothing.
 - Phones: bands stack top to bottom, hex codes horizontal. From 768 px: bands sit side by side, hex codes rotated to
   read bottom to top.
 - Band text prints in ink or white (`textOn` in `src/lib/sheets.ts`), at least about 4.49:1 on any color, but only
