@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { toCssVariables, toJsonTokens, toTailwindTheme } from "@/lib/export";
+import { toCssVariables, toJsonTokens, toScss, toTailwindTheme } from "@/lib/export";
 import { MAX_BANDS, SAMPLE_PALETTE } from "@/lib/palette";
 import { ExportView } from "./export-view";
 
@@ -59,6 +59,7 @@ describe("ExportView", () => {
   it.each([
     ["Tailwind theme", toTailwindTheme],
     ["JSON tokens", toJsonTokens],
+    ["SCSS", toScss],
   ])("shows %s exactly as its export function returns it, and Copy hands that text on", (name, format) => {
     const { onCopy } = mount();
     act(() => button(name)?.click());
@@ -67,6 +68,18 @@ describe("ExportView", () => {
     expect(button("CSS variables")?.getAttribute("aria-pressed")).toBe("false");
     act(() => button("Copy")?.click());
     expect(onCopy).toHaveBeenCalledExactlyOnceWith(format(TEN), name);
+  });
+
+  it("offers the formats in order, SCSS last, then With shades", () => {
+    mount();
+    const names = [...document.querySelectorAll("button")].map((b) => b.textContent);
+    expect(names.slice(names.indexOf("CSS variables"), names.indexOf("With shades") + 1)).toEqual([
+      "CSS variables",
+      "Tailwind theme",
+      "JSON tokens",
+      "SCSS",
+      "With shades",
+    ]);
   });
 
   it("starts without shades, keeps With shades across formats, and Copy hands on the shaded text", () => {

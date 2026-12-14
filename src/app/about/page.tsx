@@ -12,7 +12,7 @@ import styles from "./about.module.css";
 export const metadata: Metadata = {
   title: "About palette-lab",
   description:
-    "Generate a color palette, lock the colors you keep, edit any color and export it as CSS, a Tailwind theme or JSON. Every key palette-lab answers to.",
+    "Generate a color palette, lock the colors you keep, edit any color and export it as CSS, a Tailwind theme, JSON or SCSS. Every key palette-lab answers to.",
 };
 
 // Light, as the home page: the white strip runs into the browser's own bar.
@@ -93,7 +93,7 @@ export default function AboutPage({ searchParams }: PageProps<"/about">) {
             <li>Remove a color with its × button.</li>
             <li>Copy a hex code with its copy button.</li>
             <li>See the eleven shades of a color with its shades button, and copy any of them.</li>
-            <li>Export the palette as CSS variables, a Tailwind theme or JSON tokens.</li>
+            <li>Export the palette as CSS variables, a Tailwind theme, JSON tokens or SCSS.</li>
             <li>Undo and redo up to 50 changes with Undo and Redo.</li>
           </ul>
           <h2 id={KEYBOARD_SECTION_ID} className={`${styles.subhead} ${styles.keysHead}`}>

@@ -28,7 +28,7 @@ The padlock under a color locks it, so Generate keeps it. Locks last until a rel
 
 The shades button shows that color's eleven shades, 50 to 950, over the palette; click one to copy its hex code.
 
-Export in the strip, or E, shows the palette as CSS variables, Tailwind theme or JSON tokens; With shades exports each color as its eleven shades, `palette-1-50` to `palette-1-950`. Copy puts the shown text on the clipboard.
+Export in the strip, or E, shows the palette as CSS variables, Tailwind theme, JSON tokens or SCSS; With shades exports each color as its eleven shades, `palette-1-50` to `palette-1-950`. Copy puts the shown text on the clipboard.
 
 `/palette?colors=FF0000-00FF00-0000FF` opens that palette (2 to 10 colors, six hex digits each); any other value opens the sample palette. The address follows every edit, so a bookmark or a reload gives back the palette on screen.
 
@@ -58,7 +58,7 @@ CI runs the same four on every pull request.
 
 - `src/lib/color.ts`: contrast math (WCAG 2.2), the text color picked for each band, and conversion to and from OKLCH.
 - `src/lib/harmony.ts`: `generatePalette`, the rule for a new palette from a seed (harmony scheme, even lightness), and `generateNewPalette`, which keeps the locked colors and never gives back the palette on screen.
-- `src/lib/export.ts`: the palette as CSS variables, a Tailwind theme and JSON design tokens.
+- `src/lib/export.ts`: the palette as CSS variables, a Tailwind theme, JSON design tokens and SCSS variables.
 - `src/components/palette-view.tsx`: the full-screen bands.
 - `src/components/export-view.tsx`: the export view, the palette as text with Copy.
 - `src/components/shades-view.tsx`: the shades view, a color's eleven shades to copy.
