@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { toCssVariables, toJsonTokens, toScss, toTailwindTheme } from "@/lib/export";
+import { toCssVariables, toJsonTokens, toLess, toScss, toTailwindTheme } from "@/lib/export";
 import { MAX_BANDS, SAMPLE_PALETTE } from "@/lib/palette";
 import { ExportView } from "./export-view";
 
@@ -60,6 +60,7 @@ describe("ExportView", () => {
     ["Tailwind theme", toTailwindTheme],
     ["JSON tokens", toJsonTokens],
     ["SCSS", toScss],
+    ["Less", toLess],
   ])("shows %s exactly as its export function returns it, and Copy hands that text on", (name, format) => {
     const { onCopy } = mount();
     act(() => button(name)?.click());
@@ -70,7 +71,7 @@ describe("ExportView", () => {
     expect(onCopy).toHaveBeenCalledExactlyOnceWith(format(TEN), name);
   });
 
-  it("offers the formats in order, SCSS last, then With shades", () => {
+  it("offers the formats in order, Less last, then With shades", () => {
     mount();
     const names = [...document.querySelectorAll("button")].map((b) => b.textContent);
     expect(names.slice(names.indexOf("CSS variables"), names.indexOf("With shades") + 1)).toEqual([
@@ -78,6 +79,7 @@ describe("ExportView", () => {
       "Tailwind theme",
       "JSON tokens",
       "SCSS",
+      "Less",
       "With shades",
     ]);
   });
